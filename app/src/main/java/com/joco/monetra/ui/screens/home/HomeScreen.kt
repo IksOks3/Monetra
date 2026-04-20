@@ -5,16 +5,35 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowOutward
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -24,6 +43,7 @@ import androidx.navigation.NavController
 import com.joco.monetra.ui.components.MonetraBottomBar
 import com.joco.monetra.ui.theme.AccentBlue
 import com.joco.monetra.ui.theme.AccentCyan
+import com.joco.monetra.ui.theme.AccentGreen
 import com.joco.monetra.ui.theme.CardDark
 import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
@@ -31,89 +51,415 @@ import com.joco.monetra.ui.theme.TextSecondary
 
 @Composable
 fun HomeScreen(navController: NavController) {
+    val transactions = listOf(
+        TransactionUi(
+            title = "Supermarket",
+            category = "Groceries",
+            amount = "-€48.20",
+            date = "Today",
+            isExpense = true
+        ),
+        TransactionUi(
+            title = "Netflix",
+            category = "Subscription",
+            amount = "-€9.99",
+            date = "Yesterday",
+            isExpense = true
+        ),
+        TransactionUi(
+            title = "Salary",
+            category = "Income",
+            amount = "+€2,400.00",
+            date = "Apr 18",
+            isExpense = false
+        ),
+        TransactionUi(
+            title = "Taxi",
+            category = "Transport",
+            amount = "-€14.50",
+            date = "Apr 17",
+            isExpense = true
+        )
+    )
+
     Scaffold(
         containerColor = Midnight,
         bottomBar = {
             MonetraBottomBar(navController = navController)
         }
     ) { paddingValues ->
-        HomeContent(paddingValues)
+        HomeContent(
+            paddingValues = paddingValues,
+            transactions = transactions
+        )
     }
 }
 
 @Composable
-private fun HomeContent(paddingValues: PaddingValues) {
-    Column(
+private fun HomeContent(
+    paddingValues: PaddingValues,
+    transactions: List<TransactionUi>
+) {
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(Midnight)
             .padding(paddingValues)
-            .padding(horizontal = 20.dp, vertical = 16.dp)
             .navigationBarsPadding(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Text(
-            text = "Good evening, Joco",
-            color = TextSecondary
-        )
+        item {
+            HomeHeader()
+        }
 
-        Text(
-            text = "Monetra",
-            color = TextPrimary,
-            fontWeight = FontWeight.Bold
-        )
+        item {
+            BalanceCard()
+        }
+
+        item {
+            QuickActionsSection()
+        }
+
+        item {
+            InsightCard()
+        }
+
+        item {
+            RecentTransactionsSection(transactions = transactions)
+        }
+    }
+}
+
+@Composable
+private fun HomeHeader() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = "Welcome back, Joco",
+                color = TextSecondary
+            )
+            Text(
+                text = "Your financial overview",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+        }
 
         Box(
             modifier = Modifier
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(CardDark),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "J",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+private fun BalanceCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = CardDark)
+    ) {
+        Box(
+            modifier = Modifier
                 .fillMaxWidth()
-                .height(180.dp)
-                .clip(RoundedCornerShape(28.dp))
                 .background(
                     brush = Brush.linearGradient(
-                        colors = listOf(AccentBlue, AccentCyan)
+                        colors = listOf(AccentBlue, AccentCyan, AccentGreen)
                     )
                 )
-                .padding(20.dp)
+                .padding(24.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
-                    text = "Total balance",
+                    text = "Total Balance",
                     color = TextPrimary
                 )
+
                 Text(
                     text = "€3,610.50",
                     color = TextPrimary,
                     fontWeight = FontWeight.ExtraBold
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    BalanceInfoBlock(
+                        label = "Income",
+                        value = "€5,000"
+                    )
+                    BalanceInfoBlock(
+                        label = "Expenses",
+                        value = "€1,389.50"
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BalanceInfoBlock(
+    label: String,
+    value: String
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = label,
+            color = TextPrimary
+        )
+        Text(
+            text = value,
+            color = TextPrimary,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+@Composable
+private fun QuickActionsSection() {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = "Quick Actions",
+            color = TextPrimary,
+            fontWeight = FontWeight.Bold
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Add Expense",
+                subtitle = "Track spending",
+                icon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = "Add Expense",
+                        tint = TextPrimary
+                    )
+                }
+            )
+
+            ActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Budgets",
+                subtitle = "Set limits",
+                icon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Savings,
+                        contentDescription = "Budgets",
+                        tint = TextPrimary
+                    )
+                }
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Reports",
+                subtitle = "See trends",
+                icon = {
+                    Icon(
+                        imageVector = Icons.Outlined.ReceiptLong,
+                        contentDescription = "Reports",
+                        tint = TextPrimary
+                    )
+                }
+            )
+
+            ActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Transfer",
+                subtitle = "Move money",
+                icon = {
+                    Icon(
+                        imageVector = Icons.Outlined.ArrowOutward,
+                        contentDescription = "Transfer",
+                        tint = TextPrimary
+                    )
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActionCard(
+    modifier: Modifier = Modifier,
+    title: String,
+    subtitle: String,
+    icon: @Composable () -> Unit
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = CardDark)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(Midnight),
+                contentAlignment = Alignment.Center
+            ) {
+                icon()
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Income this month: €5,000",
-                    color = TextPrimary
+                    text = title,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "Expenses this month: €3,500",
-                    color = TextPrimary
+                    text = subtitle,
+                    color = TextSecondary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun InsightCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = CardDark)
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Smart Insight",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "You spent 30% more this week compared to last week.",
+                color = TextSecondary
+            )
+            Text(
+                text = "Main increase: Food & Transport",
+                color = TextSecondary
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecentTransactionsSection(
+    transactions: List<TransactionUi>
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = CardDark)
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Recent Transactions",
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+
+                TextButton(onClick = { }) {
+                    Text(text = "See all")
+                }
+            }
+
+            transactions.forEachIndexed { index, transaction ->
+                TransactionRow(transaction = transaction)
+
+                if (index != transactions.lastIndex) {
+                    HorizontalDivider(color = Midnight)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TransactionRow(
+    transaction: TransactionUi
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(Midnight),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.MoreHoriz,
+                    contentDescription = transaction.title,
+                    tint = TextPrimary
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = transaction.title,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "${transaction.category} • ${transaction.date}",
+                    color = TextSecondary
                 )
             }
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(CardDark)
-                .padding(20.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "Quick overview",
-                    color = TextPrimary,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(text = "Rent • €1,200", color = TextSecondary)
-                Text(text = "Groceries • €420", color = TextSecondary)
-                Text(text = "Transport • €250", color = TextSecondary)
-            }
-        }
+        Text(
+            text = transaction.amount,
+            color = if (transaction.isExpense) TextPrimary else AccentGreen,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
