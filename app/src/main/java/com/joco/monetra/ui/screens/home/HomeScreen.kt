@@ -49,13 +49,15 @@ import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.viewmodel.HomeViewModel
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun HomeScreen(
     navController: NavController,
     viewModel: HomeViewModel
 ) {
-    val transactions = viewModel.transactions
+    val transactions by viewModel.transactions.collectAsStateWithLifecycle()
 
     Scaffold(
         containerColor = Midnight,

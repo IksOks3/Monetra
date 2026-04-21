@@ -91,19 +91,18 @@ fun AddExpenseScreen(
             notes = notes.value,
             onNotesChange = { notes.value = it },
             onSaveClick = {
-                if (title.value.isNotBlank() && amount.value.isNotBlank()) {
-                    viewModel.addTransaction(
-                        TransactionUi(
-                            title = title.value,
-                            category = category.value.ifBlank { "Other" },
-                            amount = "-€${amount.value}",
-                            date = if (date.value.isBlank()) "Today" else date.value,
-                            isExpense = true
-                        )
-                    )
-                }
+                val parsedAmount = amount.value.toDoubleOrNull()
 
-                navController.popBackStack()
+                if (title.value.isNotBlank() && parsedAmount != null) {
+                    viewModel.addExpense(
+                        title = title.value,
+                        category = category.value.ifBlank { "Other" },
+                        amount = parsedAmount,
+                        date = if (date.value.isBlank()) "Today" else date.value,
+                        notes = notes.value
+                    )
+                    navController.popBackStack()
+                }
             }
         )
     }
