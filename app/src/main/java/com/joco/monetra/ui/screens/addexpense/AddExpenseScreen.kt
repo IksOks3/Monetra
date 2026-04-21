@@ -1,7 +1,9 @@
 package com.joco.monetra.ui.screens.addexpense
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,13 +12,17 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,13 +32,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.joco.monetra.ui.screens.home.TransactionUi
 import com.joco.monetra.ui.theme.AccentBlue
 import com.joco.monetra.ui.theme.CardDark
 import com.joco.monetra.ui.theme.Midnight
@@ -40,17 +48,35 @@ import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.viewmodel.HomeViewModel
 
+private val expenseCategories = listOf(
+    "Food",
+    "Transport",
+    "Bills",
+    "Shopping",
+    "Health",
+    "Entertainment",
+    "Education",
+    "Other"
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddExpenseScreen(
     navController: NavController,
     viewModel: HomeViewModel
 ) {
-    val title = remember { mutableStateOf("") }
-    val amount = remember { mutableStateOf("") }
-    val category = remember { mutableStateOf("") }
-    val date = remember { mutableStateOf("") }
-    val notes = remember { mutableStateOf("") }
+    var title by remember { mutableStateOf("") }
+    var amount by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("") }
+    var date by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
+
+    val titleError = title.isBlank()
+    val amountValue = amount.toDoubleOrNull()
+    val amountError = amount.isBlank() || amountValue == null || amountValue <= 0.0
+    val categoryError = category.isBlank()
+
+    val isFormValid = !titleError && !amountError && !categoryError
 
     Scaffold(
         containerColor = Midnight,
@@ -80,26 +106,37 @@ fun AddExpenseScreen(
     ) { paddingValues ->
         AddExpenseContent(
             paddingValues = paddingValues,
-            title = title.value,
-            onTitleChange = { title.value = it },
-            amount = amount.value,
-            onAmountChange = { amount.value = it },
-            category = category.value,
-            onCategoryChange = { category.value = it },
-            date = date.value,
-            onDateChange = { date.value = it },
-            notes = notes.value,
-            onNotesChange = { notes.value = it },
+            title = title,
+            onTitleChange = { title = it },
+            amount = amount,
+            onAmountChange = { input ->
+                amount = input.filter { it.isDigit() || it == '.' }
+            },
+            category = category,
+            onCategoryChange = { category = it },
+            date = date,
+            onDateChange = { date = it },
+            notes = notes,
+            onNotesChange = { notes = it },
+            titleError = titleError,
+            amountError = amountError,
+            categoryError = categoryError,
+            isFormValid = isFormValid,
             onSaveClick = {
-                val parsedAmount = amount.value.toDoubleOrNull()
+                val parsedAmount = amount.toDoubleOrNull()
 
-                if (title.value.isNotBlank() && parsedAmount != null) {
+                if (
+                    title.isNotBlank() &&
+                    parsedAmount != null &&
+                    parsedAmount > 0.0 &&
+                    category.isNotBlank()
+                ) {
                     viewModel.addExpense(
-                        title = title.value,
-                        category = category.value.ifBlank { "Other" },
+                        title = title,
+                        category = category,
                         amount = parsedAmount,
-                        date = if (date.value.isBlank()) "Today" else date.value,
-                        notes = notes.value
+                        date = if (date.isBlank()) "Today" else date,
+                        notes = notes
                     )
                     navController.popBackStack()
                 }
@@ -121,6 +158,10 @@ private fun AddExpenseContent(
     onDateChange: (String) -> Unit,
     notes: String,
     onNotesChange: (String) -> Unit,
+    titleError: Boolean,
+    amountError: Boolean,
+    categoryError: Boolean,
+    isFormValid: Boolean,
     onSaveClick: () -> Unit
 ) {
     Column(
@@ -158,37 +199,48 @@ private fun AddExpenseContent(
                 MonetraTextField(
                     value = title,
                     onValueChange = onTitleChange,
-                    label = "Title"
+                    label = "Title",
+                    isError = titleError,
+                    errorMessage = "Title is required"
                 )
 
                 MonetraTextField(
                     value = amount,
                     onValueChange = onAmountChange,
-                    label = "Amount"
+                    label = "Amount",
+                    isError = amountError,
+                    errorMessage = "Enter a valid amount",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
 
-                MonetraTextField(
-                    value = category,
-                    onValueChange = onCategoryChange,
-                    label = "Category"
+                CategoryDropdownField(
+                    selectedCategory = category,
+                    onCategorySelected = onCategoryChange,
+                    isError = categoryError,
+                    errorMessage = "Category is required"
                 )
 
                 MonetraTextField(
                     value = date,
                     onValueChange = onDateChange,
-                    label = "Date"
+                    label = "Date",
+                    isError = false,
+                    errorMessage = null
                 )
 
                 MonetraTextField(
                     value = notes,
                     onValueChange = onNotesChange,
-                    label = "Notes"
+                    label = "Notes",
+                    isError = false,
+                    errorMessage = null
                 )
             }
         }
 
         Button(
             onClick = onSaveClick,
+            enabled = isFormValid,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(
@@ -209,16 +261,92 @@ private fun AddExpenseContent(
 private fun MonetraTextField(
     value: String,
     onValueChange: (String) -> Unit,
-    label: String
+    label: String,
+    isError: Boolean,
+    errorMessage: String?,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth(),
-        label = {
-            Text(text = label)
-        },
-        shape = RoundedCornerShape(16.dp),
-        singleLine = label != "Notes"
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text(text = label)
+            },
+            shape = RoundedCornerShape(16.dp),
+            singleLine = label != "Notes",
+            isError = isError,
+            keyboardOptions = keyboardOptions
+        )
+
+        if (isError && errorMessage != null) {
+            Text(
+                text = errorMessage,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}
+
+@Composable
+private fun CategoryDropdownField(
+    selectedCategory: String,
+    onCategorySelected: (String) -> Unit,
+    isError: Boolean,
+    errorMessage: String?
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+
+            OutlinedTextField(
+                value = selectedCategory,
+                onValueChange = {},
+                modifier = Modifier.fillMaxWidth(),
+                label = {
+                    Text(text = "Category")
+                },
+                shape = RoundedCornerShape(16.dp),
+                readOnly = true,
+                isError = isError,
+                trailingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.KeyboardArrowDown,
+                        contentDescription = null
+                    )
+                }
+            )
+
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clickable { expanded = true }
+            )
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            expenseCategories.forEach { category ->
+                DropdownMenuItem(
+                    text = { Text(text = category) },
+                    onClick = {
+                        onCategorySelected(category)
+                        expanded = false
+                    }
+                )
+            }
+        }
+
+        if (isError && errorMessage != null) {
+            Text(
+                text = errorMessage,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.error
+            )
+        }
+    }
 }
