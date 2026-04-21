@@ -32,15 +32,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.joco.monetra.ui.screens.home.TransactionUi
 import com.joco.monetra.ui.theme.AccentBlue
 import com.joco.monetra.ui.theme.CardDark
 import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
+import com.joco.monetra.viewmodel.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddExpenseScreen(navController: NavController) {
+fun AddExpenseScreen(
+    navController: NavController,
+    viewModel: HomeViewModel
+) {
     val title = remember { mutableStateOf("") }
     val amount = remember { mutableStateOf("") }
     val category = remember { mutableStateOf("") }
@@ -86,6 +91,18 @@ fun AddExpenseScreen(navController: NavController) {
             notes = notes.value,
             onNotesChange = { notes.value = it },
             onSaveClick = {
+                if (title.value.isNotBlank() && amount.value.isNotBlank()) {
+                    viewModel.addTransaction(
+                        TransactionUi(
+                            title = title.value,
+                            category = category.value.ifBlank { "Other" },
+                            amount = "-€${amount.value}",
+                            date = if (date.value.isBlank()) "Today" else date.value,
+                            isExpense = true
+                        )
+                    )
+                }
+
                 navController.popBackStack()
             }
         )

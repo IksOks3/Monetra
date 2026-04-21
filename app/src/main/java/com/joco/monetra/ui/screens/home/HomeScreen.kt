@@ -48,39 +48,14 @@ import com.joco.monetra.ui.theme.CardDark
 import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
+import com.joco.monetra.viewmodel.HomeViewModel
 
 @Composable
-fun HomeScreen(navController: NavController) {
-    val transactions = listOf(
-        TransactionUi(
-            title = "Supermarket",
-            category = "Groceries",
-            amount = "-€48.20",
-            date = "Today",
-            isExpense = true
-        ),
-        TransactionUi(
-            title = "Netflix",
-            category = "Subscription",
-            amount = "-€9.99",
-            date = "Yesterday",
-            isExpense = true
-        ),
-        TransactionUi(
-            title = "Salary",
-            category = "Income",
-            amount = "+€2,400.00",
-            date = "Apr 18",
-            isExpense = false
-        ),
-        TransactionUi(
-            title = "Taxi",
-            category = "Transport",
-            amount = "-€14.50",
-            date = "Apr 17",
-            isExpense = true
-        )
-    )
+fun HomeScreen(
+    navController: NavController,
+    viewModel: HomeViewModel
+) {
+    val transactions = viewModel.transactions
 
     Scaffold(
         containerColor = Midnight,

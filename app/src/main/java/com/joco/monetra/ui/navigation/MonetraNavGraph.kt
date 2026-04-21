@@ -8,17 +8,23 @@ import com.joco.monetra.ui.screens.addexpense.AddExpenseScreen
 import com.joco.monetra.ui.screens.analytics.AnalyticsScreen
 import com.joco.monetra.ui.screens.budget.BudgetScreen
 import com.joco.monetra.ui.screens.home.HomeScreen
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.joco.monetra.viewmodel.HomeViewModel
 
 @Composable
 fun MonetraNavGraph() {
     val navController = rememberNavController()
+    val homeViewModel: HomeViewModel = viewModel()
 
     NavHost(
         navController = navController,
         startDestination = Screen.Home.route
     ) {
         composable(Screen.Home.route) {
-            HomeScreen(navController = navController)
+            HomeScreen(
+                navController = navController,
+                viewModel = homeViewModel
+            )
         }
 
         composable(Screen.Analytics.route) {
@@ -30,7 +36,10 @@ fun MonetraNavGraph() {
         }
 
         composable(Screen.AddExpense.route) {
-            AddExpenseScreen(navController = navController)
+            AddExpenseScreen(
+                navController = navController,
+                viewModel = homeViewModel
+            )
         }
     }
 }
