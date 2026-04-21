@@ -90,7 +90,8 @@ fun HomeScreen(navController: NavController) {
     ) { paddingValues ->
         HomeContent(
             paddingValues = paddingValues,
-            transactions = transactions
+            transactions = transactions,
+            navController = navController
         )
     }
 }
@@ -98,7 +99,8 @@ fun HomeScreen(navController: NavController) {
 @Composable
 private fun HomeContent(
     paddingValues: PaddingValues,
-    transactions: List<TransactionUi>
+    transactions: List<TransactionUi>,
+    navController: NavController
 ) {
     LazyColumn(
         modifier = Modifier
@@ -118,7 +120,11 @@ private fun HomeContent(
         }
 
         item {
-            QuickActionsSection()
+            QuickActionsSection(
+                onAddExpenseClick = {
+                    navController.navigate(com.joco.monetra.ui.navigation.Screen.AddExpense.route)
+                }
+            )
         }
 
         item {
@@ -232,7 +238,9 @@ private fun BalanceInfoBlock(
 }
 
 @Composable
-private fun QuickActionsSection() {
+private fun QuickActionsSection(
+    onAddExpenseClick: () -> Unit
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = "Quick Actions",
@@ -254,7 +262,8 @@ private fun QuickActionsSection() {
                         contentDescription = "Add Expense",
                         tint = TextPrimary
                     )
-                }
+                },
+                onClick = onAddExpenseClick
             )
 
             ActionCard(
@@ -267,7 +276,8 @@ private fun QuickActionsSection() {
                         contentDescription = "Budgets",
                         tint = TextPrimary
                     )
-                }
+                },
+                onClick = { }
             )
         }
 
@@ -285,7 +295,8 @@ private fun QuickActionsSection() {
                         contentDescription = "Reports",
                         tint = TextPrimary
                     )
-                }
+                },
+                onClick = { }
             )
 
             ActionCard(
@@ -298,7 +309,8 @@ private fun QuickActionsSection() {
                         contentDescription = "Transfer",
                         tint = TextPrimary
                     )
-                }
+                },
+                onClick = { }
             )
         }
     }
@@ -309,9 +321,11 @@ private fun ActionCard(
     modifier: Modifier = Modifier,
     title: String,
     subtitle: String,
-    icon: @Composable () -> Unit
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit
 ) {
     Card(
+        onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = CardDark)
