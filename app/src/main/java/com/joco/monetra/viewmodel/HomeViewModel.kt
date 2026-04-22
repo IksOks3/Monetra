@@ -6,22 +6,28 @@ import androidx.lifecycle.viewModelScope
 import com.joco.monetra.data.local.ExpenseEntity
 import com.joco.monetra.data.repository.ExpenseRepository
 import com.joco.monetra.ui.screens.home.TransactionUi
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
     private val repository: ExpenseRepository
 ) : ViewModel() {
 
-    private val _transactions = MutableStateFlow<List<TransactionUi>>(emptyList())
-    val transactions: StateFlow<List<TransactionUi>> = _transactions.asStateFlow()
+    val expenses =
+        repository.getAllExpenses()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
 
-    init {
-        viewModelScope.launch {
-            repository.getAllExpenses().collect { expenses ->
-                _transactions.value = expenses.map { expense ->
+    val transactions: StateFlow<List<TransactionUi>> =
+        expenses
+            .map { expenseList ->
+                expenseList.map { expense ->
                     TransactionUi(
                         title = expense.title,
                         category = expense.category,
@@ -31,8 +37,49 @@ class HomeViewModel(
                     )
                 }
             }
-        }
-    }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
+
+    val totalSpent: StateFlow<Double> =
+        expenses
+            .map { list ->
+                list.sumOf { it.amount }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = 0.0
+            )
+
+    val transactionCount: StateFlow<Int> =
+        expenses
+            .map { it.size }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = 0
+            )
+
+    val topCategory: StateFlow<String> =
+        expenses
+            .map { expenseList ->
+                if (expenseList.isEmpty()) {
+                    "No data"
+                } else {
+                    expenseList
+                        .groupBy { it.category }
+                        .maxByOrNull { it.value.size }
+                        ?.key ?: "No data"
+                }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = "No data"
+            )
 
     fun addExpense(
         title: String,

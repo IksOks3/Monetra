@@ -36,7 +36,9 @@ fun MonetraNavGraph() {
         }
 
         composable(Screen.Analytics.route) {
-            AnalyticsScreen()
+            AnalyticsScreen(
+                viewModel = homeViewModel
+            )
         }
 
         composable(Screen.Budget.route) {

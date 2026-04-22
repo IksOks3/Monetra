@@ -19,9 +19,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.joco.monetra.ui.theme.*
+import com.joco.monetra.viewmodel.HomeViewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 
 @Composable
-fun AnalyticsScreen() {
+fun AnalyticsScreen(
+    viewModel: HomeViewModel
+) {
+    val totalSpent by viewModel.totalSpent.collectAsState()
+    val transactionCount by viewModel.transactionCount.collectAsState()
+    val topCategory by viewModel.topCategory.collectAsState()
 
     Column(
         modifier = Modifier
@@ -39,7 +47,7 @@ fun AnalyticsScreen() {
 
         SummaryCard(
             title = "Monthly Spending",
-            value = "€842"
+            value = "€${"%.2f".format(totalSpent)}"
         )
 
         Row(
@@ -48,13 +56,13 @@ fun AnalyticsScreen() {
 
             MiniStatCard(
                 title = "Transactions",
-                value = "28",
+                value = transactionCount.toString(),
                 modifier = Modifier.weight(1f)
             )
 
             MiniStatCard(
                 title = "Top Category",
-                value = "Food",
+                value = topCategory,
                 modifier = Modifier.weight(1f)
             )
         }
