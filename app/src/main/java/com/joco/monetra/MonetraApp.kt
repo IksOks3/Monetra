@@ -17,8 +17,13 @@ class MonetraApp : Application() {
             applicationContext,
             MonetraDatabase::class.java,
             "monetra_database"
-        ).build()
+        )
+            .fallbackToDestructiveMigration()
+            .build()
 
-        repository = ExpenseRepository(database.expenseDao())
+        repository = ExpenseRepository(
+            expenseDao = database.expenseDao(),
+            budgetDao = database.budgetDao()
+        )
     }
 }

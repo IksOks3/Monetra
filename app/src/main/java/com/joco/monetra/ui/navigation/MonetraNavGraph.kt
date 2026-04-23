@@ -43,7 +43,10 @@ fun MonetraNavGraph() {
         }
 
         composable(Screen.Budget.route) {
-            BudgetScreen(navController = navController)
+            BudgetScreen(
+                navController = navController,
+                viewModel = homeViewModel
+            )
         }
 
         composable(Screen.AddExpense.route) {

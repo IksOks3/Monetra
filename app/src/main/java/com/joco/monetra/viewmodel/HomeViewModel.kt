@@ -8,6 +8,7 @@ import com.joco.monetra.data.repository.ExpenseRepository
 import com.joco.monetra.ui.screens.home.TransactionUi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -16,8 +17,11 @@ class HomeViewModel(
     private val repository: ExpenseRepository
 ) : ViewModel() {
 
-    val expenses =
+    private val expensesFlow =
         repository.getAllExpenses()
+
+    val expenses: StateFlow<List<ExpenseEntity>> =
+        expensesFlow
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
@@ -81,6 +85,39 @@ class HomeViewModel(
                 initialValue = "No data"
             )
 
+    val monthlyBudget: StateFlow<Double> =
+        repository.getBudget()
+            .map { budget ->
+                budget?.monthlyLimit ?: 0.0
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = 0.0
+            )
+
+    val remainingBudget: StateFlow<Double> =
+        monthlyBudget
+            .combine(totalSpent) { budget, spent ->
+                budget - spent
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = 0.0
+            )
+
+    val budgetProgress: StateFlow<Float> =
+        monthlyBudget
+            .combine(totalSpent) { budget, spent ->
+                if (budget <= 0.0) 0f else (spent / budget).toFloat().coerceIn(0f, 1f)
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = 0f
+            )
+
     fun addExpense(
         title: String,
         category: String,
@@ -98,6 +135,12 @@ class HomeViewModel(
                     notes = notes
                 )
             )
+        }
+    }
+
+    fun saveBudget(monthlyLimit: Double) {
+        viewModelScope.launch {
+            repository.saveBudget(monthlyLimit)
         }
     }
 }

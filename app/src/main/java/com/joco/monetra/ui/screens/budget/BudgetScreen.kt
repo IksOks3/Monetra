@@ -5,28 +5,49 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joco.monetra.ui.components.MonetraBottomBar
+import com.joco.monetra.ui.theme.AccentBlue
 import com.joco.monetra.ui.theme.CardDark
+import com.joco.monetra.ui.theme.DangerRed
 import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
+import com.joco.monetra.viewmodel.HomeViewModel
 
 @Composable
-fun BudgetScreen(navController: NavController) {
+fun BudgetScreen(
+    navController: NavController,
+    viewModel: HomeViewModel
+) {
+    val monthlyBudget by viewModel.monthlyBudget.collectAsStateWithLifecycle()
+    val totalSpent by viewModel.totalSpent.collectAsStateWithLifecycle()
+    val remainingBudget by viewModel.remainingBudget.collectAsStateWithLifecycle()
+    val budgetProgress by viewModel.budgetProgress.collectAsStateWithLifecycle()
+
+    var budgetInput by remember { mutableStateOf("") }
+
     Scaffold(
         containerColor = Midnight,
         bottomBar = {
@@ -38,9 +59,9 @@ fun BudgetScreen(navController: NavController) {
                 .fillMaxSize()
                 .background(Midnight)
                 .padding(paddingValues)
-                .padding(20.dp)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .navigationBarsPadding()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Text(
                 text = "Smart Budget",
@@ -48,18 +69,99 @@ fun BudgetScreen(navController: NavController) {
                 fontWeight = FontWeight.Bold
             )
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(220.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(CardDark)
-                    .padding(20.dp)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Monthly budget: €2,500", color = TextPrimary, fontWeight = FontWeight.SemiBold)
-                    Text("Remaining: €520", color = TextSecondary)
-                    Text("Kasnije ovdje dodajemo progress bar i kategorije budžeta.", color = TextSecondary)
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Monthly Budget",
+                        color = TextSecondary
+                    )
+
+                    Text(
+                        text = if (monthlyBudget == 0.0) "Not set" else "€${"%.2f".format(monthlyBudget)}",
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    OutlinedTextField(
+                        value = budgetInput,
+                        onValueChange = {
+                            budgetInput = it.filter { char -> char.isDigit() || char == '.' }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = {
+                            Text("Set monthly budget")
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp)
+                    )
+
+                    Button(
+                        onClick = {
+                            val parsed = budgetInput.toDoubleOrNull()
+                            if (parsed != null && parsed > 0.0) {
+                                viewModel.saveBudget(parsed)
+                                budgetInput = ""
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
+                        contentPadding = PaddingValues(vertical = 14.dp)
+                    ) {
+                        Text(
+                            text = "Save Budget",
+                            color = TextPrimary
+                        )
+                    }
+                }
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = CardDark)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Text(
+                        text = "Budget Overview",
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        text = "Spent: €${"%.2f".format(totalSpent)}",
+                        color = TextSecondary
+                    )
+
+                    Text(
+                        text = "Remaining: €${"%.2f".format(remainingBudget)}",
+                        color = if (remainingBudget < 0) DangerRed else TextSecondary
+                    )
+
+                    LinearProgressIndicator(
+                        progress = { budgetProgress },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Text(
+                        text = when {
+                            monthlyBudget == 0.0 -> "Set a monthly budget to track your progress."
+                            remainingBudget < 0 -> "You have exceeded your monthly budget."
+                            budgetProgress >= 0.8f -> "Warning: You have used more than 80% of your budget."
+                            else -> "You are managing your budget well."
+                        },
+                        color = TextPrimary
+                    )
                 }
             }
         }
