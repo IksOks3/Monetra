@@ -22,9 +22,11 @@ import com.joco.monetra.ui.theme.*
 import com.joco.monetra.viewmodel.HomeViewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.navigation.NavController
 
 @Composable
 fun AnalyticsScreen(
+    navController: NavController,
     viewModel: HomeViewModel
 ) {
     val totalSpent by viewModel.totalSpent.collectAsState()
@@ -69,7 +71,10 @@ fun AnalyticsScreen(
 
         TrendCard()
 
-        InsightCard()
+        InsightCard(
+            totalSpent = totalSpent,
+            topCategory = topCategory
+        )
     }
 }
 
@@ -198,8 +203,10 @@ fun TrendCard() {
 }
 
 @Composable
-fun InsightCard() {
-
+fun InsightCard(
+    totalSpent: Double,
+    topCategory: String
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -207,11 +214,9 @@ fun InsightCard() {
         ),
         shape = RoundedCornerShape(28.dp)
     ) {
-
         Column(
             modifier = Modifier.padding(24.dp)
         ) {
-
             Text(
                 text = "Smart Insight",
                 color = AccentBlue,
@@ -223,7 +228,11 @@ fun InsightCard() {
             )
 
             Text(
-                text = "You spent 30% more this week on food than last week.",
+                text = if (totalSpent == 0.0) {
+                    "Add a few expenses to start seeing useful analytics."
+                } else {
+                    "You've recorded €${"%.2f".format(totalSpent)} in expenses so far. Your top category is $topCategory."
+                },
                 color = TextPrimary
             )
         }
