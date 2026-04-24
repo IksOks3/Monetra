@@ -159,6 +159,31 @@ class HomeViewModel(
                 initialValue = emptyList()
             )
 
+    val budgetAlert: StateFlow<String?> =
+        categoryBudgets
+            .map { categories ->
+
+                val overLimit = categories.firstOrNull {
+                    it.isOverLimit
+                }
+
+                when {
+                    overLimit != null ->
+                        "${overLimit.category} exceeded budget by €${"%.2f".format(-overLimit.remaining)}"
+
+                    budgetProgress.value >= 0.8f ->
+                        "Warning: You have used over 80% of monthly budget"
+
+                    else ->
+                        null
+                }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = null
+            )
+
     fun addExpense(
         title: String,
         category: String,

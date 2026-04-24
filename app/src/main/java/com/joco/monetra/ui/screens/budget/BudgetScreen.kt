@@ -48,6 +48,7 @@ fun BudgetScreen(
     val remainingBudget by viewModel.remainingBudget.collectAsStateWithLifecycle()
     val budgetProgress by viewModel.budgetProgress.collectAsStateWithLifecycle()
     val categoryBudgets by viewModel.categoryBudgets.collectAsStateWithLifecycle()
+    val budgetAlert by viewModel.budgetAlert.collectAsStateWithLifecycle()
 
     var budgetInput by remember { mutableStateOf("") }
 
@@ -72,6 +73,35 @@ fun BudgetScreen(
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
             )
+
+            budgetAlert?.let { alert ->
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = DangerRed.copy(alpha = 0.18f)
+                    )
+                ) {
+
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+
+                        Text(
+                            text = "Budget Alert",
+                            color = DangerRed,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            text = alert,
+                            color = TextPrimary
+                        )
+                    }
+                }
+            }
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
