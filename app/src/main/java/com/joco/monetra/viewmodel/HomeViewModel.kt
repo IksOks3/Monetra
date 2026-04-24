@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import com.joco.monetra.ui.screens.budget.CategoryBudgetUi
+import com.joco.monetra.ui.screens.analytics.CategorySpendingUi
 
 class HomeViewModel(
     private val repository: ExpenseRepository
@@ -84,6 +85,30 @@ class HomeViewModel(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = "No data"
+            )
+
+    val categorySpending: StateFlow<List<CategorySpendingUi>> =
+        expenses
+            .map { expenseList ->
+                val total = expenseList.sumOf { it.amount }
+
+                expenseList
+                    .groupBy { it.category }
+                    .map { (category, expenses) ->
+                        val amount = expenses.sumOf { it.amount }
+
+                        CategorySpendingUi(
+                            category = category,
+                            amount = amount,
+                            progress = if (total <= 0.0) 0f else (amount / total).toFloat()
+                        )
+                    }
+                    .sortedByDescending { it.amount }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
             )
 
     val monthlyBudget: StateFlow<Double> =

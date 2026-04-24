@@ -23,6 +23,8 @@ import com.joco.monetra.viewmodel.HomeViewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavController
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 @Composable
 fun AnalyticsScreen(
@@ -32,11 +34,13 @@ fun AnalyticsScreen(
     val totalSpent by viewModel.totalSpent.collectAsState()
     val transactionCount by viewModel.transactionCount.collectAsState()
     val topCategory by viewModel.topCategory.collectAsState()
+    val categorySpending by viewModel.categorySpending.collectAsState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Midnight)
+            .verticalScroll(rememberScrollState())
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
@@ -70,6 +74,10 @@ fun AnalyticsScreen(
         }
 
         TrendCard()
+
+        CategorySpendingCard(
+            categories = categorySpending
+        )
 
         InsightCard(
             totalSpent = totalSpent,
@@ -236,5 +244,60 @@ fun InsightCard(
                 color = TextPrimary
             )
         }
+    }
+}
+
+@Composable
+fun CategorySpendingCard(
+    categories: List<CategorySpendingUi>
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = CardDark
+        ),
+        shape = RoundedCornerShape(28.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "Spending by Category",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+
+            if (categories.isEmpty()) {
+                Text(
+                    text = "Add expenses to see category breakdown.",
+                    color = TextSecondary
+                )
+            } else {
+                categories.forEach { category ->
+                    CategorySpendingRow(category = category)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CategorySpendingRow(
+    category: CategorySpendingUi
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "${category.category} • €${"%.2f".format(category.amount)}",
+            color = TextPrimary,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        LinearProgressIndicator(
+            progress = { category.progress },
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
