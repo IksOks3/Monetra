@@ -35,6 +35,8 @@ import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.viewmodel.HomeViewModel
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 @Composable
 fun BudgetScreen(
@@ -45,6 +47,7 @@ fun BudgetScreen(
     val totalSpent by viewModel.totalSpent.collectAsStateWithLifecycle()
     val remainingBudget by viewModel.remainingBudget.collectAsStateWithLifecycle()
     val budgetProgress by viewModel.budgetProgress.collectAsStateWithLifecycle()
+    val categoryBudgets by viewModel.categoryBudgets.collectAsStateWithLifecycle()
 
     var budgetInput by remember { mutableStateOf("") }
 
@@ -60,6 +63,7 @@ fun BudgetScreen(
                 .background(Midnight)
                 .padding(paddingValues)
                 .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
@@ -164,6 +168,62 @@ fun BudgetScreen(
                     )
                 }
             }
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = CardDark)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = "Category Budgets",
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    categoryBudgets.forEach { budget ->
+                        CategoryBudgetRow(budget = budget)
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun CategoryBudgetRow(
+    budget: CategoryBudgetUi
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(bottom = 16.dp)
+    ) {
+        Text(
+            text = budget.category,
+            color = TextPrimary,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        Text(
+            text = "€${"%.2f".format(budget.spent)} / €${"%.2f".format(budget.limit)}",
+            color = if (budget.isOverLimit) DangerRed else TextSecondary
+        )
+
+        LinearProgressIndicator(
+            progress = { budget.progress },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Text(
+            text = if (budget.isOverLimit) {
+                "Over limit by €${"%.2f".format(-budget.remaining)}"
+            } else {
+                "Remaining €${"%.2f".format(budget.remaining)}"
+            },
+            color = if (budget.isOverLimit) DangerRed else TextSecondary
+        )
     }
 }

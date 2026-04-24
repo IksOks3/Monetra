@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.joco.monetra.ui.screens.budget.CategoryBudgetUi
 
 class HomeViewModel(
     private val repository: ExpenseRepository
@@ -116,6 +117,46 @@ class HomeViewModel(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = 0f
+            )
+
+    val categoryBudgets: StateFlow<List<CategoryBudgetUi>> =
+        expenses
+            .map { expenseList ->
+                val spentByCategory = expenseList.groupBy { it.category }
+                    .mapValues { entry -> entry.value.sumOf { it.amount } }
+
+                listOf(
+                    CategoryBudgetUi(
+                        category = "Food",
+                        spent = spentByCategory["Food"] ?: 0.0,
+                        limit = 500.0
+                    ),
+                    CategoryBudgetUi(
+                        category = "Transport",
+                        spent = spentByCategory["Transport"] ?: 0.0,
+                        limit = 250.0
+                    ),
+                    CategoryBudgetUi(
+                        category = "Bills",
+                        spent = spentByCategory["Bills"] ?: 0.0,
+                        limit = 800.0
+                    ),
+                    CategoryBudgetUi(
+                        category = "Shopping",
+                        spent = spentByCategory["Shopping"] ?: 0.0,
+                        limit = 350.0
+                    ),
+                    CategoryBudgetUi(
+                        category = "Entertainment",
+                        spent = spentByCategory["Entertainment"] ?: 0.0,
+                        limit = 200.0
+                    )
+                )
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
             )
 
     fun addExpense(
