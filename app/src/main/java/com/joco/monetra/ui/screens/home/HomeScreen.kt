@@ -1,6 +1,8 @@
 package com.joco.monetra.ui.screens.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -24,40 +26,40 @@ import androidx.compose.material.icons.outlined.ArrowOutward
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.joco.monetra.ui.components.MonetraBottomBar
+import com.joco.monetra.ui.navigation.Screen
 import com.joco.monetra.ui.theme.AccentBlue
 import com.joco.monetra.ui.theme.AccentCyan
 import com.joco.monetra.ui.theme.AccentGreen
 import com.joco.monetra.ui.theme.CardDark
+import com.joco.monetra.ui.theme.DangerRed
 import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.viewmodel.HomeViewModel
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.foundation.clickable
-import com.joco.monetra.ui.theme.DangerRed
 
 @Composable
 fun HomeScreen(
@@ -65,7 +67,36 @@ fun HomeScreen(
     viewModel: HomeViewModel
 ) {
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+
     var selectedTransaction by remember { mutableStateOf<TransactionUi?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf("All") }
+
+    val categories = listOf(
+        "All",
+        "Food",
+        "Bills",
+        "Transport",
+        "Shopping",
+        "Entertainment",
+        "Education",
+        "Health",
+        "Other"
+    )
+
+    val filteredTransactions = transactions.filter { transaction ->
+        val matchesSearch = transaction.title.contains(
+            searchQuery,
+            ignoreCase = true
+        )
+
+        val matchesCategory = selectedCategory == "All" ||
+                transaction.category == selectedCategory
+
+        matchesSearch && matchesCategory
+    }
+
+    val isFiltering = searchQuery.isNotBlank() || selectedCategory != "All"
 
     Scaffold(
         containerColor = Midnight,
@@ -75,11 +106,15 @@ fun HomeScreen(
     ) { paddingValues ->
         HomeContent(
             paddingValues = paddingValues,
-            transactions = transactions,
+            transactions = filteredTransactions,
             navController = navController,
-            onTransactionClick = { transaction ->
-                selectedTransaction = transaction
-            }
+            searchQuery = searchQuery,
+            onSearchChange = { searchQuery = it },
+            categories = categories,
+            selectedCategory = selectedCategory,
+            onCategorySelected = { selectedCategory = it },
+            isFiltering = isFiltering,
+            onTransactionClick = { selectedTransaction = it }
         )
     }
 
@@ -102,6 +137,12 @@ private fun HomeContent(
     paddingValues: PaddingValues,
     transactions: List<TransactionUi>,
     navController: NavController,
+    searchQuery: String,
+    onSearchChange: (String) -> Unit,
+    categories: List<String>,
+    selectedCategory: String,
+    onCategorySelected: (String) -> Unit,
+    isFiltering: Boolean,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
     LazyColumn(
@@ -124,7 +165,7 @@ private fun HomeContent(
         item {
             QuickActionsSection(
                 onAddExpenseClick = {
-                    navController.navigate(com.joco.monetra.ui.navigation.Screen.AddExpense.route)
+                    navController.navigate(Screen.AddExpense.route)
                 }
             )
         }
@@ -134,8 +175,24 @@ private fun HomeContent(
         }
 
         item {
+            SearchSection(
+                query = searchQuery,
+                onQueryChange = onSearchChange
+            )
+        }
+
+        item {
+            CategoryFilterChips(
+                categories = categories,
+                selectedCategory = selectedCategory,
+                onCategorySelected = onCategorySelected
+            )
+        }
+
+        item {
             RecentTransactionsSection(
                 transactions = transactions,
+                isFiltering = isFiltering,
                 onTransactionClick = onTransactionClick
             )
         }
@@ -395,8 +452,50 @@ private fun InsightCard() {
 }
 
 @Composable
+private fun SearchSection(
+    query: String,
+    onQueryChange: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        label = {
+            Text("Search transactions")
+        },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        shape = RoundedCornerShape(16.dp)
+    )
+}
+
+@Composable
+private fun CategoryFilterChips(
+    categories: List<String>,
+    selectedCategory: String,
+    onCategorySelected: (String) -> Unit
+) {
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        categories.forEach { category ->
+            FilterChip(
+                selected = category == selectedCategory,
+                onClick = {
+                    onCategorySelected(category)
+                },
+                label = {
+                    Text(category)
+                }
+            )
+        }
+    }
+}
+
+@Composable
 private fun RecentTransactionsSection(
     transactions: List<TransactionUi>,
+    isFiltering: Boolean,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
     Card(
@@ -425,7 +524,11 @@ private fun RecentTransactionsSection(
             }
 
             if (transactions.isEmpty()) {
-                EmptyTransactionsState()
+                if (isFiltering) {
+                    EmptySearchState()
+                } else {
+                    EmptyTransactionsState()
+                }
             } else {
                 transactions.forEachIndexed { index, transaction ->
                     TransactionRow(
@@ -569,6 +672,27 @@ private fun EmptyTransactionsState() {
 
         Text(
             text = "Add your first expense to start tracking your spending.",
+            color = TextSecondary
+        )
+    }
+}
+
+@Composable
+private fun EmptySearchState() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "No matching transactions",
+            color = TextPrimary,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = "Try another search or category.",
             color = TextSecondary
         )
     }
