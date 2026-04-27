@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -25,6 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.navigation.NavController
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Scaffold
+import com.joco.monetra.ui.components.MonetraBottomBar
 
 @Composable
 fun AnalyticsScreen(
@@ -36,53 +39,62 @@ fun AnalyticsScreen(
     val topCategory by viewModel.topCategory.collectAsState()
     val categorySpending by viewModel.categorySpending.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Midnight)
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
-    ) {
-
-        Text(
-            text = "Analytics",
-            color = TextPrimary,
-            fontWeight = FontWeight.Bold
-        )
-
-        SummaryCard(
-            title = "Monthly Spending",
-            value = "€${"%.2f".format(totalSpent)}"
-        )
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+    Scaffold(
+        containerColor = Midnight,
+        bottomBar = {
+            MonetraBottomBar(navController = navController)
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Midnight)
+                .padding(paddingValues)
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
 
-            MiniStatCard(
-                title = "Transactions",
-                value = transactionCount.toString(),
-                modifier = Modifier.weight(1f)
+            Text(
+                text = "Analytics",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
             )
 
-            MiniStatCard(
-                title = "Top Category",
-                value = topCategory,
-                modifier = Modifier.weight(1f)
+            SummaryCard(
+                title = "Monthly Spending",
+                value = "€${"%.2f".format(totalSpent)}"
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+
+                MiniStatCard(
+                    title = "Transactions",
+                    value = transactionCount.toString(),
+                    modifier = Modifier.weight(1f)
+                )
+
+                MiniStatCard(
+                    title = "Top Category",
+                    value = topCategory,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            TrendCard()
+
+            CategorySpendingCard(
+                categories = categorySpending
+            )
+
+            InsightCard(
+                totalSpent = totalSpent,
+                topCategory = topCategory
             )
         }
-
-        TrendCard()
-
-        CategorySpendingCard(
-            categories = categorySpending
-        )
-
-        InsightCard(
-            totalSpent = totalSpent,
-            topCategory = topCategory
-        )
     }
 }
 
