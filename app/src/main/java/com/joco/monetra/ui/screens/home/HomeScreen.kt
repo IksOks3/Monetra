@@ -51,6 +51,13 @@ import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.viewmodel.HomeViewModel
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.clickable
+import com.joco.monetra.ui.theme.DangerRed
 
 @Composable
 fun HomeScreen(
@@ -58,6 +65,7 @@ fun HomeScreen(
     viewModel: HomeViewModel
 ) {
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+    var selectedTransaction by remember { mutableStateOf<TransactionUi?>(null) }
 
     Scaffold(
         containerColor = Midnight,
@@ -68,7 +76,23 @@ fun HomeScreen(
         HomeContent(
             paddingValues = paddingValues,
             transactions = transactions,
-            navController = navController
+            navController = navController,
+            onTransactionClick = { transaction ->
+                selectedTransaction = transaction
+            }
+        )
+    }
+
+    selectedTransaction?.let { transaction ->
+        TransactionDetailsDialog(
+            transaction = transaction,
+            onDismiss = {
+                selectedTransaction = null
+            },
+            onDelete = {
+                viewModel.deleteTransaction(transaction)
+                selectedTransaction = null
+            }
         )
     }
 }
@@ -77,7 +101,8 @@ fun HomeScreen(
 private fun HomeContent(
     paddingValues: PaddingValues,
     transactions: List<TransactionUi>,
-    navController: NavController
+    navController: NavController,
+    onTransactionClick: (TransactionUi) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier
@@ -109,7 +134,10 @@ private fun HomeContent(
         }
 
         item {
-            RecentTransactionsSection(transactions = transactions)
+            RecentTransactionsSection(
+                transactions = transactions,
+                onTransactionClick = onTransactionClick
+            )
         }
     }
 }
@@ -368,7 +396,8 @@ private fun InsightCard() {
 
 @Composable
 private fun RecentTransactionsSection(
-    transactions: List<TransactionUi>
+    transactions: List<TransactionUi>,
+    onTransactionClick: (TransactionUi) -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -396,7 +425,12 @@ private fun RecentTransactionsSection(
             }
 
             transactions.forEachIndexed { index, transaction ->
-                TransactionRow(transaction = transaction)
+                TransactionRow(
+                    transaction = transaction,
+                    onClick = {
+                        onTransactionClick(transaction)
+                    }
+                )
 
                 if (index != transactions.lastIndex) {
                     HorizontalDivider(color = Midnight)
@@ -408,10 +442,13 @@ private fun RecentTransactionsSection(
 
 @Composable
 private fun TransactionRow(
-    transaction: TransactionUi
+    transaction: TransactionUi,
+    onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -453,4 +490,61 @@ private fun TransactionRow(
             fontWeight = FontWeight.SemiBold
         )
     }
+}
+
+@Composable
+private fun TransactionDetailsDialog(
+    transaction: TransactionUi,
+    onDismiss: () -> Unit,
+    onDelete: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = CardDark,
+        title = {
+            Text(
+                text = transaction.title,
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Amount: ${transaction.amount}",
+                    color = TextPrimary
+                )
+                Text(
+                    text = "Category: ${transaction.category}",
+                    color = TextSecondary
+                )
+                Text(
+                    text = "Date: ${transaction.date}",
+                    color = TextSecondary
+                )
+                Text(
+                    text = "Notes: ${transaction.notes.ifBlank { "No notes" }}",
+                    color = TextSecondary
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDelete) {
+                Text(
+                    text = "Delete",
+                    color = DangerRed
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = "Close",
+                    color = AccentBlue
+                )
+            }
+        }
+    )
 }

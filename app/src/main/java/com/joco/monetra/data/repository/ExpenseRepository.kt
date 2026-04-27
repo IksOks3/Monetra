@@ -18,6 +18,10 @@ class ExpenseRepository(
         expenseDao.insertExpense(expense)
     }
 
+    suspend fun deleteExpense(expense: ExpenseEntity) {
+        expenseDao.deleteExpense(expense)
+    }
+
     fun getBudget(): Flow<BudgetEntity?> {
         return budgetDao.getBudget()
     }
