@@ -249,7 +249,7 @@ fun InsightCard(
 
             Text(
                 text = if (totalSpent == 0.0) {
-                    "Add a few expenses to start seeing useful analytics."
+                    "No analytics yet. Add your first expense to generate insights."
                 } else {
                     "You've recorded €${"%.2f".format(totalSpent)} in expenses so far. Your top category is $topCategory."
                 },

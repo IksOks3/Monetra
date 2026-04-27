@@ -74,6 +74,30 @@ fun BudgetScreen(
                 fontWeight = FontWeight.Bold
             )
 
+            if (monthlyBudget == 0.0) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = CardDark)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Set your first monthly budget",
+                            color = TextPrimary,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            text = "Once you set a budget, Monetra will track your spending and warn you when you're close to the limit.",
+                            color = TextSecondary
+                        )
+                    }
+                }
+            }
+
             budgetAlert?.let { alert ->
 
                 Card(

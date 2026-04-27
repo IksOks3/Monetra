@@ -424,16 +424,20 @@ private fun RecentTransactionsSection(
                 }
             }
 
-            transactions.forEachIndexed { index, transaction ->
-                TransactionRow(
-                    transaction = transaction,
-                    onClick = {
-                        onTransactionClick(transaction)
-                    }
-                )
+            if (transactions.isEmpty()) {
+                EmptyTransactionsState()
+            } else {
+                transactions.forEachIndexed { index, transaction ->
+                    TransactionRow(
+                        transaction = transaction,
+                        onClick = {
+                            onTransactionClick(transaction)
+                        }
+                    )
 
-                if (index != transactions.lastIndex) {
-                    HorizontalDivider(color = Midnight)
+                    if (index != transactions.lastIndex) {
+                        HorizontalDivider(color = Midnight)
+                    }
                 }
             }
         }
@@ -547,4 +551,25 @@ private fun TransactionDetailsDialog(
             }
         }
     )
+}
+
+@Composable
+private fun EmptyTransactionsState() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "No transactions yet",
+            color = TextPrimary,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = "Add your first expense to start tracking your spending.",
+            color = TextSecondary
+        )
+    }
 }
