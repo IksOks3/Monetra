@@ -14,6 +14,9 @@ import com.joco.monetra.ui.screens.budget.BudgetScreen
 import com.joco.monetra.ui.screens.home.HomeScreen
 import com.joco.monetra.viewmodel.HomeViewModel
 import com.joco.monetra.viewmodel.HomeViewModelFactory
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.joco.monetra.ui.screens.edittransaction.EditTransactionScreen
 
 @Composable
 fun MonetraNavGraph() {
@@ -53,6 +56,24 @@ fun MonetraNavGraph() {
             AddExpenseScreen(
                 navController = navController,
                 viewModel = homeViewModel
+            )
+        }
+
+        composable(
+            route = Screen.EditTransaction.route,
+            arguments = listOf(
+                navArgument("transactionId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+            val transactionId =
+                backStackEntry.arguments?.getInt("transactionId") ?: return@composable
+
+            EditTransactionScreen(
+                navController = navController,
+                viewModel = homeViewModel,
+                transactionId = transactionId
             )
         }
     }

@@ -127,6 +127,12 @@ fun HomeScreen(
             onDelete = {
                 viewModel.deleteTransaction(transaction)
                 selectedTransaction = null
+            },
+            onEdit = {
+                selectedTransaction = null
+                navController.navigate(
+                    Screen.EditTransaction.createRoute(transaction.id)
+                )
             }
         )
     }
@@ -603,7 +609,8 @@ private fun TransactionRow(
 private fun TransactionDetailsDialog(
     transaction: TransactionUi,
     onDismiss: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onEdit: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -646,11 +653,20 @@ private fun TransactionDetailsDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = "Close",
-                    color = AccentBlue
-                )
+            Row {
+                TextButton(onClick = onEdit) {
+                    Text(
+                        text = "Edit",
+                        color = AccentBlue
+                    )
+                }
+
+                TextButton(onClick = onDismiss) {
+                    Text(
+                        text = "Close",
+                        color = TextSecondary
+                    )
+                }
             }
         }
     )

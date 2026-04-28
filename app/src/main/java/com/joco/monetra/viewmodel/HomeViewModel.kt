@@ -250,6 +250,28 @@ class HomeViewModel(
         }
     }
 
+    fun updateTransaction(
+        id: Int,
+        title: String,
+        category: String,
+        amount: Double,
+        date: String,
+        notes: String
+    ) {
+        viewModelScope.launch {
+            repository.updateExpense(
+                ExpenseEntity(
+                    id = id,
+                    title = title,
+                    category = category,
+                    amount = amount,
+                    date = date,
+                    notes = notes
+                )
+            )
+        }
+    }
+
     fun saveBudget(monthlyLimit: Double) {
         viewModelScope.launch {
             repository.saveBudget(monthlyLimit)

@@ -31,4 +31,8 @@ class ExpenseRepository(
             BudgetEntity(monthlyLimit = monthlyLimit)
         )
     }
+
+    suspend fun updateExpense(expense: ExpenseEntity) {
+        expenseDao.updateExpense(expense)
+    }
 }
