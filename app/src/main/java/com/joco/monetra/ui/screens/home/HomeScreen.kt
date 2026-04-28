@@ -72,6 +72,10 @@ fun HomeScreen(
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("All") }
 
+    var selectedSort by remember {
+        mutableStateOf("Newest")
+    }
+
     val categories = listOf(
         "All",
         "Food",
@@ -84,17 +88,44 @@ fun HomeScreen(
         "Other"
     )
 
-    val filteredTransactions = transactions.filter { transaction ->
-        val matchesSearch = transaction.title.contains(
-            searchQuery,
-            ignoreCase = true
-        )
+    val filteredTransactions =
+        transactions
+            .filter { transaction ->
 
-        val matchesCategory = selectedCategory == "All" ||
-                transaction.category == selectedCategory
+                val matchesSearch =
+                    transaction.title.contains(
+                        searchQuery,
+                        ignoreCase = true
+                    )
 
-        matchesSearch && matchesCategory
-    }
+                val matchesCategory =
+                    selectedCategory == "All" ||
+                            transaction.category == selectedCategory
+
+                matchesSearch && matchesCategory
+            }
+            .let { list ->
+
+                when (selectedSort) {
+
+                    "Highest Amount" ->
+                        list.sortedByDescending {
+                            it.amount
+                                .replace("-€", "")
+                                .toDoubleOrNull() ?: 0.0
+                        }
+
+                    "Lowest Amount" ->
+                        list.sortedBy {
+                            it.amount
+                                .replace("-€", "")
+                                .toDoubleOrNull() ?: 0.0
+                        }
+
+                    else ->
+                        list.reversed()
+                }
+            }
 
     val isFiltering = searchQuery.isNotBlank() || selectedCategory != "All"
 
@@ -109,12 +140,22 @@ fun HomeScreen(
             transactions = filteredTransactions,
             navController = navController,
             searchQuery = searchQuery,
-            onSearchChange = { searchQuery = it },
+            onSearchChange = {
+                searchQuery = it
+            },
             categories = categories,
             selectedCategory = selectedCategory,
-            onCategorySelected = { selectedCategory = it },
+            onCategorySelected = {
+                selectedCategory = it
+            },
+            selectedSort = selectedSort,
+            onSortSelected = {
+                selectedSort = it
+            },
             isFiltering = isFiltering,
-            onTransactionClick = { selectedTransaction = it }
+            onTransactionClick = {
+                selectedTransaction = it
+            }
         )
     }
 
@@ -148,6 +189,8 @@ private fun HomeContent(
     categories: List<String>,
     selectedCategory: String,
     onCategorySelected: (String) -> Unit,
+    selectedSort: String,
+    onSortSelected: (String) -> Unit,
     isFiltering: Boolean,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
@@ -192,6 +235,13 @@ private fun HomeContent(
                 categories = categories,
                 selectedCategory = selectedCategory,
                 onCategorySelected = onCategorySelected
+            )
+        }
+
+        item {
+            SortSection(
+                selectedSort = selectedSort,
+                onSortSelected = onSortSelected
             )
         }
 
@@ -711,5 +761,50 @@ private fun EmptySearchState() {
             text = "Try another search or category.",
             color = TextSecondary
         )
+    }
+}
+
+@Composable
+private fun SortSection(
+    selectedSort: String,
+    onSortSelected: (String) -> Unit
+) {
+
+    val sortOptions = listOf(
+        "Newest",
+        "Highest Amount",
+        "Lowest Amount"
+    )
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+
+        Text(
+            text = "Sort By",
+            color = TextPrimary,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        Row(
+            modifier = Modifier.horizontalScroll(
+                rememberScrollState()
+            ),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+
+            sortOptions.forEach { option ->
+
+                FilterChip(
+                    selected = option == selectedSort,
+                    onClick = {
+                        onSortSelected(option)
+                    },
+                    label = {
+                        Text(option)
+                    }
+                )
+            }
+        }
     }
 }
