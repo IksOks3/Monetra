@@ -67,6 +67,7 @@ fun HomeScreen(
     viewModel: HomeViewModel
 ) {
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+    val totalSpent by viewModel.totalSpent.collectAsStateWithLifecycle()
 
     var selectedTransaction by remember { mutableStateOf<TransactionUi?>(null) }
     var searchQuery by remember { mutableStateOf("") }
@@ -87,6 +88,9 @@ fun HomeScreen(
         "Health",
         "Other"
     )
+
+    val monthlyIncome = 5000.0
+    val remainingBalance = monthlyIncome - totalSpent
 
     val filteredTransactions =
         transactions
@@ -139,23 +143,18 @@ fun HomeScreen(
             paddingValues = paddingValues,
             transactions = filteredTransactions,
             navController = navController,
+            monthlyIncome = monthlyIncome,
+            totalSpent = totalSpent,
+            remainingBalance = remainingBalance,
             searchQuery = searchQuery,
-            onSearchChange = {
-                searchQuery = it
-            },
+            onSearchChange = { searchQuery = it },
             categories = categories,
             selectedCategory = selectedCategory,
-            onCategorySelected = {
-                selectedCategory = it
-            },
+            onCategorySelected = { selectedCategory = it },
             selectedSort = selectedSort,
-            onSortSelected = {
-                selectedSort = it
-            },
+            onSortSelected = { selectedSort = it },
             isFiltering = isFiltering,
-            onTransactionClick = {
-                selectedTransaction = it
-            }
+            onTransactionClick = { selectedTransaction = it }
         )
     }
 
@@ -184,6 +183,9 @@ private fun HomeContent(
     paddingValues: PaddingValues,
     transactions: List<TransactionUi>,
     navController: NavController,
+    monthlyIncome: Double,
+    totalSpent: Double,
+    remainingBalance: Double,
     searchQuery: String,
     onSearchChange: (String) -> Unit,
     categories: List<String>,
@@ -208,7 +210,11 @@ private fun HomeContent(
         }
 
         item {
-            BalanceCard()
+            BalanceCard(
+                monthlyIncome = monthlyIncome,
+                totalSpent = totalSpent,
+                remainingBalance = remainingBalance
+            )
         }
 
         item {
@@ -220,7 +226,10 @@ private fun HomeContent(
         }
 
         item {
-            InsightCard()
+            InsightCard(
+                totalSpent = totalSpent,
+                remainingBalance = remainingBalance
+            )
         }
 
         item {
@@ -291,7 +300,11 @@ private fun HomeHeader() {
 }
 
 @Composable
-private fun BalanceCard() {
+private fun BalanceCard(
+    monthlyIncome: Double,
+    totalSpent: Double,
+    remainingBalance: Double
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
@@ -309,12 +322,12 @@ private fun BalanceCard() {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
-                    text = "Total Balance",
+                    text = "Available Balance",
                     color = TextPrimary
                 )
 
                 Text(
-                    text = "€3,610.50",
+                    text = "€${"%.2f".format(remainingBalance)}",
                     color = TextPrimary,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -325,11 +338,11 @@ private fun BalanceCard() {
                 ) {
                     BalanceInfoBlock(
                         label = "Income",
-                        value = "€5,000"
+                        value = "€${"%.2f".format(monthlyIncome)}"
                     )
                     BalanceInfoBlock(
                         label = "Expenses",
-                        value = "€1,389.50"
+                        value = "€${"%.2f".format(totalSpent)}"
                     )
                 }
             }
@@ -480,7 +493,24 @@ private fun ActionCard(
 }
 
 @Composable
-private fun InsightCard() {
+private fun InsightCard(
+    totalSpent: Double,
+    remainingBalance: Double
+) {
+    val insightText = when {
+        totalSpent == 0.0 ->
+            "Add your first expense to start receiving smart spending insights."
+
+        remainingBalance < 0 ->
+            "You are over your monthly income. Review your spending categories."
+
+        totalSpent >= 4000.0 ->
+            "You have used most of your monthly income. Consider reducing flexible expenses."
+
+        else ->
+            "You are managing your spending well this month."
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -496,17 +526,12 @@ private fun InsightCard() {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "You spent 30% more this week compared to last week.",
-                color = TextSecondary
-            )
-            Text(
-                text = "Main increase: Food & Transport",
+                text = insightText,
                 color = TextSecondary
             )
         }
     }
 }
-
 @Composable
 private fun SearchSection(
     query: String,
