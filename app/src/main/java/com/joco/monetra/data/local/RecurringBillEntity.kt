@@ -5,15 +5,11 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "recurring_bills")
 data class RecurringBillEntity(
-
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
-
     val name: String,
-
     val amount: Double,
-
     val dueDay: Int,
-
-    val category: String
+    val category: String,
+    val lastPaidDate: String? = null
 )

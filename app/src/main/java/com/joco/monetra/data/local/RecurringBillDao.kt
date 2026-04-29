@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 import androidx.room.Delete
+import androidx.room.Update
 
 @Dao
 interface RecurringBillDao {
@@ -22,4 +23,7 @@ interface RecurringBillDao {
 
     @Delete
     suspend fun deleteRecurringBill(bill: RecurringBillEntity)
+
+    @Update
+    suspend fun updateRecurringBill(bill: RecurringBillEntity)
 }

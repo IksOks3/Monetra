@@ -994,6 +994,11 @@ private fun UpcomingBillsCard(
                                 text = "${bill.category} • Due day ${bill.dueDay}",
                                 color = TextSecondary
                             )
+
+                            Text(
+                                text = bill.lastPaidDate?.let { "Last paid: $it" } ?: "Not paid yet",
+                                color = TextSecondary
+                            )
                         }
 
                         Text(

@@ -10,7 +10,7 @@ import androidx.room.RoomDatabase
         IncomeEntity::class,
         RecurringBillEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class MonetraDatabase : RoomDatabase() {

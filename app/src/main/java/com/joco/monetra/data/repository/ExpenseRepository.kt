@@ -74,4 +74,8 @@ class ExpenseRepository(
     suspend fun deleteRecurringBill(bill: RecurringBillEntity) {
         recurringBillDao.deleteRecurringBill(bill)
     }
+
+    suspend fun updateRecurringBill(bill: RecurringBillEntity) {
+        recurringBillDao.updateRecurringBill(bill)
+    }
 }

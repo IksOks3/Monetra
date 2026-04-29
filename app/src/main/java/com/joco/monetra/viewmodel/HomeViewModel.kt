@@ -20,7 +20,8 @@ data class RecurringBillUi(
     val name: String,
     val amount: Double,
     val dueDay: Int,
-    val category: String
+    val category: String,
+    val lastPaidDate: String?
 )
 
 class HomeViewModel(
@@ -130,7 +131,8 @@ class HomeViewModel(
                         name = it.name,
                         amount = it.amount,
                         dueDay = it.dueDay,
-                        category = it.category
+                        category = it.category,
+                        lastPaidDate = it.lastPaidDate
                     )
                 }
             }
@@ -346,7 +348,8 @@ class HomeViewModel(
                     name = bill.name,
                     amount = bill.amount,
                     dueDay = bill.dueDay,
-                    category = bill.category
+                    category = bill.category,
+                    lastPaidDate = bill.lastPaidDate
                 )
             )
         }
@@ -361,6 +364,17 @@ class HomeViewModel(
                     amount = bill.amount,
                     date = "Today",
                     notes = "Paid recurring bill"
+                )
+            )
+
+            repository.updateRecurringBill(
+                com.joco.monetra.data.local.RecurringBillEntity(
+                    id = bill.id,
+                    name = bill.name,
+                    amount = bill.amount,
+                    dueDay = bill.dueDay,
+                    category = bill.category,
+                    lastPaidDate = "Today"
                 )
             )
         }
