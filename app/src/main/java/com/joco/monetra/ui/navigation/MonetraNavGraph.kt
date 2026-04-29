@@ -16,6 +16,7 @@ import com.joco.monetra.viewmodel.HomeViewModel
 import com.joco.monetra.viewmodel.HomeViewModelFactory
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
+import com.joco.monetra.ui.screens.home.AddRecurringBillScreen
 import com.joco.monetra.ui.screens.edittransaction.EditTransactionScreen
 
 @Composable
@@ -74,6 +75,15 @@ fun MonetraNavGraph() {
                 navController = navController,
                 viewModel = homeViewModel,
                 transactionId = transactionId
+            )
+        }
+
+        composable(
+            route = Screen.AddRecurringBill.route
+        ) {
+            AddRecurringBillScreen(
+                navController = navController,
+                viewModel = homeViewModel
             )
         }
     }

@@ -235,7 +235,8 @@ private fun HomeContent(
 
         item {
             UpcomingBillsCard(
-                bills = recurringBills
+                bills = recurringBills,
+                navController = navController
             )
         }
 
@@ -921,7 +922,8 @@ private fun IncomeSettingCard(
 
 @Composable
 private fun UpcomingBillsCard(
-    bills: List<com.joco.monetra.viewmodel.RecurringBillUi>
+    bills: List<com.joco.monetra.viewmodel.RecurringBillUi>,
+    navController: NavController
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -932,11 +934,28 @@ private fun UpcomingBillsCard(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                text = "Upcoming Bills",
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Upcoming Bills",
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+
+                TextButton(
+                    onClick = {
+                        navController.navigate(Screen.AddRecurringBill.route)
+                    }
+                ) {
+                    Text(
+                        text = "Add",
+                        color = AccentBlue
+                    )
+                }
+            }
 
             if (bills.isEmpty()) {
                 Text(
@@ -944,7 +963,7 @@ private fun UpcomingBillsCard(
                     color = TextSecondary
                 )
             } else {
-                bills.forEach { bill ->
+                bills.forEachIndexed { index, bill ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -969,9 +988,10 @@ private fun UpcomingBillsCard(
                             fontWeight = FontWeight.SemiBold
                         )
                     }
-                    HorizontalDivider(
-                        color = Midnight
-                    )
+
+                    if (index != bills.lastIndex) {
+                        HorizontalDivider(color = Midnight)
+                    }
                 }
             }
         }
