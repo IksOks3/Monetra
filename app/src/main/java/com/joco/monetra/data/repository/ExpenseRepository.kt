@@ -7,11 +7,14 @@ import com.joco.monetra.data.local.ExpenseEntity
 import com.joco.monetra.data.local.IncomeDao
 import com.joco.monetra.data.local.IncomeEntity
 import kotlinx.coroutines.flow.Flow
+import com.joco.monetra.data.local.RecurringBillEntity
+import com.joco.monetra.data.local.RecurringBillDao
 
 class ExpenseRepository(
     private val expenseDao: ExpenseDao,
     private val budgetDao: BudgetDao,
-    private val incomeDao: IncomeDao
+    private val incomeDao: IncomeDao,
+    private val recurringBillDao: RecurringBillDao
 ) {
     fun getAllExpenses(): Flow<List<ExpenseEntity>> {
         return expenseDao.getAllExpenses()
@@ -46,6 +49,25 @@ class ExpenseRepository(
     suspend fun saveIncome(monthlyIncome: Double) {
         incomeDao.saveIncome(
             IncomeEntity(monthlyIncome = monthlyIncome)
+        )
+    }
+
+    fun getRecurringBills() =
+        recurringBillDao.getRecurringBills()
+
+    suspend fun addRecurringBill(
+        name: String,
+        amount: Double,
+        dueDay: Int,
+        category: String
+    ) {
+        recurringBillDao.insertRecurringBill(
+            RecurringBillEntity(
+                name = name,
+                amount = amount,
+                dueDay = dueDay,
+                category = category
+            )
         )
     }
 }

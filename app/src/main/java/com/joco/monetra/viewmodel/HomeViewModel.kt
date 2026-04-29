@@ -15,6 +15,12 @@ import kotlinx.coroutines.launch
 import com.joco.monetra.ui.screens.budget.CategoryBudgetUi
 import com.joco.monetra.ui.screens.analytics.CategorySpendingUi
 
+data class RecurringBillUi(
+    val name: String,
+    val amount: Double,
+    val dueDay: Int
+)
+
 class HomeViewModel(
     private val repository: ExpenseRepository
 ) : ViewModel() {
@@ -111,6 +117,23 @@ class HomeViewModel(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = emptyList()
+            )
+
+    val recurringBills =
+        repository.getRecurringBills()
+            .map { bills ->
+                bills.map {
+                    RecurringBillUi(
+                        name = it.name,
+                        amount = it.amount,
+                        dueDay = it.dueDay
+                    )
+                }
+            }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                emptyList()
             )
 
     val monthlyBudget: StateFlow<Double> =
@@ -292,6 +315,22 @@ class HomeViewModel(
     fun saveIncome(monthlyIncome: Double) {
         viewModelScope.launch {
             repository.saveIncome(monthlyIncome)
+        }
+    }
+
+    fun addRecurringBill(
+        name: String,
+        amount: Double,
+        dueDay: Int,
+        category: String
+    ) {
+        viewModelScope.launch {
+            repository.addRecurringBill(
+                name,
+                amount,
+                dueDay,
+                category
+            )
         }
     }
 }

@@ -70,6 +70,7 @@ fun HomeScreen(
 ) {
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
     val totalSpent by viewModel.totalSpent.collectAsStateWithLifecycle()
+    val recurringBills by viewModel.recurringBills.collectAsStateWithLifecycle()
 
     var selectedTransaction by remember { mutableStateOf<TransactionUi?>(null) }
     var searchQuery by remember { mutableStateOf("") }
@@ -156,6 +157,7 @@ fun HomeScreen(
             selectedSort = selectedSort,
             onSortSelected = { selectedSort = it },
             isFiltering = isFiltering,
+            recurringBills = recurringBills,
             onSaveIncome = { income ->
                 viewModel.saveIncome(income)
             },
@@ -200,6 +202,7 @@ private fun HomeContent(
     selectedSort: String,
     onSortSelected: (String) -> Unit,
     isFiltering: Boolean,
+    recurringBills: List<com.joco.monetra.viewmodel.RecurringBillUi>,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
     LazyColumn(
@@ -227,6 +230,12 @@ private fun HomeContent(
             IncomeSettingCard(
                 monthlyIncome = monthlyIncome,
                 onSaveIncome = onSaveIncome
+            )
+        }
+
+        item {
+            UpcomingBillsCard(
+                bills = recurringBills
             )
         }
 
@@ -905,6 +914,65 @@ private fun IncomeSettingCard(
                     text = "Save Income",
                     color = TextPrimary
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpcomingBillsCard(
+    bills: List<com.joco.monetra.viewmodel.RecurringBillUi>
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = CardDark)
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(
+                text = "Upcoming Bills",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+
+            if (bills.isEmpty()) {
+                Text(
+                    text = "No recurring bills yet.",
+                    color = TextSecondary
+                )
+            } else {
+                bills.forEach { bill ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = bill.name,
+                                color = TextPrimary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+
+                            Text(
+                                text = "Due day ${bill.dueDay}",
+                                color = TextSecondary
+                            )
+                        }
+
+                        Text(
+                            text = "€${"%.2f".format(bill.amount)}",
+                            color = TextPrimary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    HorizontalDivider(
+                        color = Midnight
+                    )
+                }
             }
         }
     }
