@@ -70,4 +70,8 @@ class ExpenseRepository(
             )
         )
     }
+
+    suspend fun deleteRecurringBill(bill: RecurringBillEntity) {
+        recurringBillDao.deleteRecurringBill(bill)
+    }
 }

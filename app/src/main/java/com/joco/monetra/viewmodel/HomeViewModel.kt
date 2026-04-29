@@ -16,9 +16,11 @@ import com.joco.monetra.ui.screens.budget.CategoryBudgetUi
 import com.joco.monetra.ui.screens.analytics.CategorySpendingUi
 
 data class RecurringBillUi(
+    val id: Int,
     val name: String,
     val amount: Double,
-    val dueDay: Int
+    val dueDay: Int,
+    val category: String
 )
 
 class HomeViewModel(
@@ -124,9 +126,11 @@ class HomeViewModel(
             .map { bills ->
                 bills.map {
                     RecurringBillUi(
+                        id = it.id,
                         name = it.name,
                         amount = it.amount,
-                        dueDay = it.dueDay
+                        dueDay = it.dueDay,
+                        category = it.category
                     )
                 }
             }
@@ -330,6 +334,20 @@ class HomeViewModel(
                 amount,
                 dueDay,
                 category
+            )
+        }
+    }
+
+    fun deleteRecurringBill(bill: RecurringBillUi) {
+        viewModelScope.launch {
+            repository.deleteRecurringBill(
+                com.joco.monetra.data.local.RecurringBillEntity(
+                    id = bill.id,
+                    name = bill.name,
+                    amount = bill.amount,
+                    dueDay = bill.dueDay,
+                    category = bill.category
+                )
             )
         }
     }

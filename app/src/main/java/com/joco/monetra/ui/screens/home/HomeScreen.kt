@@ -157,6 +157,9 @@ fun HomeScreen(
             selectedSort = selectedSort,
             onSortSelected = { selectedSort = it },
             isFiltering = isFiltering,
+            onDeleteRecurringBill = { bill ->
+                viewModel.deleteRecurringBill(bill)
+            },
             recurringBills = recurringBills,
             onSaveIncome = { income ->
                 viewModel.saveIncome(income)
@@ -202,6 +205,7 @@ private fun HomeContent(
     selectedSort: String,
     onSortSelected: (String) -> Unit,
     isFiltering: Boolean,
+    onDeleteRecurringBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
     recurringBills: List<com.joco.monetra.viewmodel.RecurringBillUi>,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
@@ -236,7 +240,8 @@ private fun HomeContent(
         item {
             UpcomingBillsCard(
                 bills = recurringBills,
-                navController = navController
+                navController = navController,
+                onDeleteBill = onDeleteRecurringBill
             )
         }
 
@@ -923,7 +928,8 @@ private fun IncomeSettingCard(
 @Composable
 private fun UpcomingBillsCard(
     bills: List<com.joco.monetra.viewmodel.RecurringBillUi>,
-    navController: NavController
+    navController: NavController,
+    onDeleteBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -969,7 +975,9 @@ private fun UpcomingBillsCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Text(
                                 text = bill.name,
                                 color = TextPrimary,
@@ -977,7 +985,7 @@ private fun UpcomingBillsCard(
                             )
 
                             Text(
-                                text = "Due day ${bill.dueDay}",
+                                text = "${bill.category} • Due day ${bill.dueDay}",
                                 color = TextSecondary
                             )
                         }
@@ -987,6 +995,19 @@ private fun UpcomingBillsCard(
                             color = TextPrimary,
                             fontWeight = FontWeight.SemiBold
                         )
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        TextButton(
+                            onClick = {
+                                onDeleteBill(bill)
+                            }
+                        ) {
+                            Text(
+                                text = "Delete",
+                                color = DangerRed
+                            )
+                        }
                     }
 
                     if (index != bills.lastIndex) {
