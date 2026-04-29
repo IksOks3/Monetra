@@ -351,6 +351,20 @@ class HomeViewModel(
             )
         }
     }
+
+    fun payRecurringBill(bill: RecurringBillUi) {
+        viewModelScope.launch {
+            repository.insertExpense(
+                ExpenseEntity(
+                    title = bill.name,
+                    category = bill.category,
+                    amount = bill.amount,
+                    date = "Today",
+                    notes = "Paid recurring bill"
+                )
+            )
+        }
+    }
 }
 
 class HomeViewModelFactory(

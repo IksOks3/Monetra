@@ -164,6 +164,9 @@ fun HomeScreen(
             onSaveIncome = { income ->
                 viewModel.saveIncome(income)
             },
+            onPayRecurringBill = { bill ->
+                viewModel.payRecurringBill(bill)
+            },
             onTransactionClick = { selectedTransaction = it }
         )
     }
@@ -207,6 +210,7 @@ private fun HomeContent(
     isFiltering: Boolean,
     onDeleteRecurringBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
     recurringBills: List<com.joco.monetra.viewmodel.RecurringBillUi>,
+    onPayRecurringBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
     LazyColumn(
@@ -241,7 +245,8 @@ private fun HomeContent(
             UpcomingBillsCard(
                 bills = recurringBills,
                 navController = navController,
-                onDeleteBill = onDeleteRecurringBill
+                onDeleteBill = onDeleteRecurringBill,
+                onPayBill = onPayRecurringBill
             )
         }
 
@@ -929,8 +934,9 @@ private fun IncomeSettingCard(
 private fun UpcomingBillsCard(
     bills: List<com.joco.monetra.viewmodel.RecurringBillUi>,
     navController: NavController,
-    onDeleteBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit
-) {
+    onDeleteBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
+    onPayBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit
+){
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -1006,6 +1012,17 @@ private fun UpcomingBillsCard(
                             Text(
                                 text = "Delete",
                                 color = DangerRed
+                            )
+                        }
+
+                        TextButton(
+                            onClick = {
+                                onPayBill(bill)
+                            }
+                        ) {
+                            Text(
+                                text = "Pay",
+                                color = AccentBlue
                             )
                         }
                     }
