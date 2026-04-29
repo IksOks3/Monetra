@@ -4,11 +4,16 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [ExpenseEntity::class, BudgetEntity::class],
-    version = 2,
+    entities = [
+        ExpenseEntity::class,
+        BudgetEntity::class,
+        IncomeEntity::class
+    ],
+    version = 3,
     exportSchema = false
 )
 abstract class MonetraDatabase : RoomDatabase() {
     abstract fun expenseDao(): ExpenseDao
     abstract fun budgetDao(): BudgetDao
+    abstract fun incomeDao(): IncomeDao
 }

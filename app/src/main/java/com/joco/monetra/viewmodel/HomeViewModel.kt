@@ -124,6 +124,17 @@ class HomeViewModel(
                 initialValue = 0.0
             )
 
+    val monthlyIncome: StateFlow<Double> =
+        repository.getIncome()
+            .map { income ->
+                income?.monthlyIncome ?: 5000.0
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = 5000.0
+            )
+
     val remainingBudget: StateFlow<Double> =
         monthlyBudget
             .combine(totalSpent) { budget, spent ->
@@ -275,6 +286,12 @@ class HomeViewModel(
     fun saveBudget(monthlyLimit: Double) {
         viewModelScope.launch {
             repository.saveBudget(monthlyLimit)
+        }
+    }
+
+    fun saveIncome(monthlyIncome: Double) {
+        viewModelScope.launch {
+            repository.saveIncome(monthlyIncome)
         }
     }
 }

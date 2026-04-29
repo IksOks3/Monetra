@@ -23,7 +23,8 @@ class MonetraApp : Application() {
 
         repository = ExpenseRepository(
             expenseDao = database.expenseDao(),
-            budgetDao = database.budgetDao()
+            budgetDao = database.budgetDao(),
+            incomeDao = database.incomeDao()
         )
     }
 }

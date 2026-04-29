@@ -60,6 +60,8 @@ import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.viewmodel.HomeViewModel
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 
 @Composable
 fun HomeScreen(
@@ -89,7 +91,7 @@ fun HomeScreen(
         "Other"
     )
 
-    val monthlyIncome = 5000.0
+    val monthlyIncome by viewModel.monthlyIncome.collectAsStateWithLifecycle()
     val remainingBalance = monthlyIncome - totalSpent
 
     val filteredTransactions =
@@ -154,6 +156,9 @@ fun HomeScreen(
             selectedSort = selectedSort,
             onSortSelected = { selectedSort = it },
             isFiltering = isFiltering,
+            onSaveIncome = { income ->
+                viewModel.saveIncome(income)
+            },
             onTransactionClick = { selectedTransaction = it }
         )
     }
@@ -186,6 +191,7 @@ private fun HomeContent(
     monthlyIncome: Double,
     totalSpent: Double,
     remainingBalance: Double,
+    onSaveIncome: (Double) -> Unit,
     searchQuery: String,
     onSearchChange: (String) -> Unit,
     categories: List<String>,
@@ -214,6 +220,13 @@ private fun HomeContent(
                 monthlyIncome = monthlyIncome,
                 totalSpent = totalSpent,
                 remainingBalance = remainingBalance
+            )
+        }
+
+        item {
+            IncomeSettingCard(
+                monthlyIncome = monthlyIncome,
+                onSaveIncome = onSaveIncome
             )
         }
 
@@ -828,6 +841,69 @@ private fun SortSection(
                     label = {
                         Text(option)
                     }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IncomeSettingCard(
+    monthlyIncome: Double,
+    onSaveIncome: (Double) -> Unit
+) {
+    var incomeInput by remember { mutableStateOf("") }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = CardDark)
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Monthly Income",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = "Current: €${"%.2f".format(monthlyIncome)}",
+                color = TextSecondary
+            )
+
+            OutlinedTextField(
+                value = incomeInput,
+                onValueChange = {
+                    incomeInput = it.filter { char -> char.isDigit() || char == '.' }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = {
+                    Text("Set monthly income")
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp)
+            )
+
+            Button(
+                onClick = {
+                    val parsedIncome = incomeInput.toDoubleOrNull()
+
+                    if (parsedIncome != null && parsedIncome > 0.0) {
+                        onSaveIncome(parsedIncome)
+                        incomeInput = ""
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
+                contentPadding = PaddingValues(vertical = 14.dp)
+            ) {
+                Text(
+                    text = "Save Income",
+                    color = TextPrimary
                 )
             }
         }
