@@ -201,15 +201,18 @@ fun BudgetScreen(
                         color = TextSecondary
                     )
 
-                    Text(
-                        text = "Remaining: €${"%.2f".format(remainingBudget)}",
-                        color = if (remainingBudget < 0) DangerRed else TextSecondary
-                    )
+                    if (monthlyBudget > 0) {
 
-                    LinearProgressIndicator(
-                        progress = { budgetProgress },
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                        Text(
+                            text = "Remaining: €${"%.2f".format(remainingBudget)}",
+                            color = if (remainingBudget < 0) DangerRed else TextSecondary
+                        )
+
+                        LinearProgressIndicator(
+                            progress = { budgetProgress },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
                     Text(
                         text = when {
