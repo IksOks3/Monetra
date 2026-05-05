@@ -72,6 +72,9 @@ fun HomeScreen(
     val totalSpent by viewModel.totalSpent.collectAsStateWithLifecycle()
     val recurringBills by viewModel.recurringBills.collectAsStateWithLifecycle()
 
+    val recurringBillsTotal by viewModel.recurringBillsTotal.collectAsStateWithLifecycle()
+    val paidRecurringBillsCount by viewModel.paidRecurringBillsCount.collectAsStateWithLifecycle()
+
     var selectedTransaction by remember { mutableStateOf<TransactionUi?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("All") }
@@ -150,6 +153,8 @@ fun HomeScreen(
             totalSpent = totalSpent,
             remainingBalance = remainingBalance,
             searchQuery = searchQuery,
+            recurringBillsTotal = recurringBillsTotal,
+            paidRecurringBillsCount = paidRecurringBillsCount,
             onSearchChange = { searchQuery = it },
             categories = categories,
             selectedCategory = selectedCategory,
@@ -201,6 +206,8 @@ private fun HomeContent(
     remainingBalance: Double,
     onSaveIncome: (Double) -> Unit,
     searchQuery: String,
+    recurringBillsTotal: Double,
+    paidRecurringBillsCount: Int,
     onSearchChange: (String) -> Unit,
     categories: List<String>,
     selectedCategory: String,
@@ -244,6 +251,8 @@ private fun HomeContent(
         item {
             UpcomingBillsCard(
                 bills = recurringBills,
+                recurringBillsTotal = recurringBillsTotal,
+                paidRecurringBillsCount = paidRecurringBillsCount,
                 navController = navController,
                 onDeleteBill = onDeleteRecurringBill,
                 onPayBill = onPayRecurringBill
@@ -933,6 +942,8 @@ private fun IncomeSettingCard(
 @Composable
 private fun UpcomingBillsCard(
     bills: List<com.joco.monetra.viewmodel.RecurringBillUi>,
+    recurringBillsTotal: Double,
+    paidRecurringBillsCount: Int,
     navController: NavController,
     onDeleteBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
     onPayBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit
@@ -968,6 +979,11 @@ private fun UpcomingBillsCard(
                     )
                 }
             }
+
+            Text(
+                text = "${bills.size} bills • €${"%.2f".format(recurringBillsTotal)} fixed costs • $paidRecurringBillsCount paid",
+                color = TextSecondary
+            )
 
             if (bills.isEmpty()) {
                 Text(

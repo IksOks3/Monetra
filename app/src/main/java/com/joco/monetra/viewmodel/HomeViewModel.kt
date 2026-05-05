@@ -142,6 +142,28 @@ class HomeViewModel(
                 emptyList()
             )
 
+    val recurringBillsTotal: StateFlow<Double> =
+        recurringBills
+            .map { bills ->
+                bills.sumOf { it.amount }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = 0.0
+            )
+
+    val paidRecurringBillsCount: StateFlow<Int> =
+        recurringBills
+            .map { bills ->
+                bills.count { it.lastPaidDate == "Today" }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = 0
+            )
+
     val monthlyBudget: StateFlow<Double> =
         repository.getBudget()
             .map { budget ->
