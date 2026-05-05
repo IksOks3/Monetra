@@ -976,6 +976,8 @@ private fun UpcomingBillsCard(
                 )
             } else {
                 bills.forEachIndexed { index, bill ->
+                    val isPaidToday = bill.lastPaidDate == "Today"
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1021,13 +1023,14 @@ private fun UpcomingBillsCard(
                         }
 
                         TextButton(
+                            enabled = !isPaidToday,
                             onClick = {
                                 onPayBill(bill)
                             }
                         ) {
                             Text(
-                                text = "Pay",
-                                color = AccentBlue
+                                text = if (isPaidToday) "Paid" else "Pay",
+                                color = if (isPaidToday) TextSecondary else AccentBlue
                             )
                         }
                     }
