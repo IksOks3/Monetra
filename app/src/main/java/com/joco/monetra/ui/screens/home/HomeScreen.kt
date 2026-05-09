@@ -62,6 +62,8 @@ import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.viewmodel.HomeViewModel
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun HomeScreen(
@@ -69,6 +71,7 @@ fun HomeScreen(
     viewModel: HomeViewModel
 ) {
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val totalSpent by viewModel.totalSpent.collectAsStateWithLifecycle()
     val recurringBills by viewModel.recurringBills.collectAsStateWithLifecycle()
 
@@ -177,6 +180,12 @@ fun HomeScreen(
             onPayRecurringBill = { bill ->
                 viewModel.payRecurringBill(bill)
             },
+            onExportTransactions = {
+                shareTransactionsCsv(
+                    context = context,
+                    transactions = transactions
+                )
+            },
             onTransactionClick = { selectedTransaction = it }
         )
     }
@@ -248,6 +257,7 @@ private fun HomeContent(
     selectedSort: String,
     onSortSelected: (String) -> Unit,
     isFiltering: Boolean,
+    onExportTransactions: () -> Unit,
     onDeleteRecurringBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
     recurringBills: List<com.joco.monetra.viewmodel.RecurringBillUi>,
     onPayRecurringBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
@@ -326,6 +336,12 @@ private fun HomeContent(
             SortSection(
                 selectedSort = selectedSort,
                 onSortSelected = onSortSelected
+            )
+        }
+
+        item {
+            ExportTransactionsCard(
+                onExportTransactions = onExportTransactions
             )
         }
 
@@ -1133,4 +1149,75 @@ private fun DeleteConfirmationDialog(
             }
         }
     )
+}
+
+@Composable
+private fun ExportTransactionsCard(
+    onExportTransactions: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = CardDark)
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Export Data",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = "Export your transactions as a CSV file.",
+                color = TextSecondary
+            )
+
+            TextButton(
+                onClick = onExportTransactions
+            ) {
+                Text(
+                    text = "Export Transactions",
+                    color = AccentBlue
+                )
+            }
+        }
+    }
+}
+
+private fun shareTransactionsCsv(
+    context: android.content.Context,
+    transactions: List<TransactionUi>
+) {
+    val csvHeader = "Title,Category,Amount,Date,Notes\n"
+
+    val csvRows = transactions.joinToString(separator = "\n") { transaction ->
+        listOf(
+            transaction.title,
+            transaction.category,
+            transaction.amount,
+            transaction.date,
+            transaction.notes
+        ).joinToString(separator = ",") { value ->
+            "\"${value.replace("\"", "\"\"")}\""
+        }
+    }
+
+    val csvContent = csvHeader + csvRows
+
+    val sendIntent = Intent().apply {
+        action = Intent.ACTION_SEND
+        type = "text/csv"
+        putExtra(Intent.EXTRA_SUBJECT, "Monetra Transactions Export")
+        putExtra(Intent.EXTRA_TEXT, csvContent)
+    }
+
+    val shareIntent = Intent.createChooser(
+        sendIntent,
+        "Export transactions"
+    )
+
+    context.startActivity(shareIntent)
 }
