@@ -76,11 +76,16 @@ fun HomeScreen(
     val paidRecurringBillsCount by viewModel.paidRecurringBillsCount.collectAsStateWithLifecycle()
 
     var selectedTransaction by remember { mutableStateOf<TransactionUi?>(null) }
+    var transactionPendingDelete by remember { mutableStateOf<TransactionUi?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("All") }
 
     var selectedSort by remember {
         mutableStateOf("Newest")
+    }
+
+    var recurringBillPendingDelete by remember {
+        mutableStateOf<com.joco.monetra.viewmodel.RecurringBillUi?>(null)
     }
 
     val categories = listOf(
@@ -163,7 +168,7 @@ fun HomeScreen(
             onSortSelected = { selectedSort = it },
             isFiltering = isFiltering,
             onDeleteRecurringBill = { bill ->
-                viewModel.deleteRecurringBill(bill)
+                recurringBillPendingDelete = bill
             },
             recurringBills = recurringBills,
             onSaveIncome = { income ->
@@ -183,7 +188,7 @@ fun HomeScreen(
                 selectedTransaction = null
             },
             onDelete = {
-                viewModel.deleteTransaction(transaction)
+                transactionPendingDelete = transaction
                 selectedTransaction = null
             },
             onEdit = {
@@ -191,6 +196,34 @@ fun HomeScreen(
                 navController.navigate(
                     Screen.EditTransaction.createRoute(transaction.id)
                 )
+            }
+        )
+    }
+
+    transactionPendingDelete?.let { transaction ->
+        DeleteConfirmationDialog(
+            title = "Delete transaction?",
+            message = "This will permanently remove ${transaction.title} from your records.",
+            onConfirm = {
+                viewModel.deleteTransaction(transaction)
+                transactionPendingDelete = null
+            },
+            onDismiss = {
+                transactionPendingDelete = null
+            }
+        )
+    }
+
+    recurringBillPendingDelete?.let { bill ->
+        DeleteConfirmationDialog(
+            title = "Delete recurring bill?",
+            message = "This will remove ${bill.name} from your recurring bills.",
+            onConfirm = {
+                viewModel.deleteRecurringBill(bill)
+                recurringBillPendingDelete = null
+            },
+            onDismiss = {
+                recurringBillPendingDelete = null
             }
         )
     }
@@ -1058,4 +1091,46 @@ private fun UpcomingBillsCard(
             }
         }
     }
+}
+
+@Composable
+private fun DeleteConfirmationDialog(
+    title: String,
+    message: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = CardDark,
+        title = {
+            Text(
+                text = title,
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Text(
+                text = message,
+                color = TextSecondary
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = "Delete",
+                    color = DangerRed
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = "Cancel",
+                    color = AccentBlue
+                )
+            }
+        }
+    )
 }
