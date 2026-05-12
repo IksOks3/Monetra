@@ -76,8 +76,9 @@ fun HomeScreen(
     val context = LocalContext.current
     val totalSpent by viewModel.totalSpent.collectAsStateWithLifecycle()
     val recurringBills by viewModel.recurringBills.collectAsStateWithLifecycle()
-
     val recurringBillsTotal by viewModel.recurringBillsTotal.collectAsStateWithLifecycle()
+    val topCategory by viewModel.topCategory.collectAsStateWithLifecycle()
+    val budgetAlert by viewModel.budgetAlert.collectAsStateWithLifecycle()
     val paidRecurringBillsCount by viewModel.paidRecurringBillsCount.collectAsStateWithLifecycle()
 
     var selectedTransaction by remember { mutableStateOf<TransactionUi?>(null) }
@@ -107,6 +108,26 @@ fun HomeScreen(
 
     val monthlyIncome by viewModel.monthlyIncome.collectAsStateWithLifecycle()
     val remainingBalance = monthlyIncome - totalSpent
+
+    val homeInsightText = when {
+        totalSpent == 0.0 ->
+            "Add your first expense to start receiving smart spending insights."
+
+        budgetAlert != null ->
+            budgetAlert ?: ""
+
+        paidRecurringBillsCount > 0 ->
+            "You paid $paidRecurringBillsCount recurring bill(s) today. Your spending has been updated."
+
+        topCategory != "No data" ->
+            "$topCategory is currently your biggest spending category this month."
+
+        remainingBalance < 0 ->
+            "You are spending more than your monthly income. Review your budget."
+
+        else ->
+            "You are managing your spending well this month."
+    }
 
     val filteredTransactions =
         transactions
@@ -164,6 +185,7 @@ fun HomeScreen(
             remainingBalance = remainingBalance,
             searchQuery = searchQuery,
             recurringBillsTotal = recurringBillsTotal,
+            homeInsightText = homeInsightText,
             paidRecurringBillsCount = paidRecurringBillsCount,
             onSearchChange = { searchQuery = it },
             categories = categories,
@@ -248,6 +270,7 @@ private fun HomeContent(
     monthlyIncome: Double,
     totalSpent: Double,
     remainingBalance: Double,
+    homeInsightText: String,
     onSaveIncome: (Double) -> Unit,
     searchQuery: String,
     recurringBillsTotal: Double,
@@ -314,8 +337,7 @@ private fun HomeContent(
 
         item {
             InsightCard(
-                totalSpent = totalSpent,
-                remainingBalance = remainingBalance
+                insightText = homeInsightText
             )
         }
 
@@ -587,23 +609,8 @@ private fun ActionCard(
 
 @Composable
 private fun InsightCard(
-    totalSpent: Double,
-    remainingBalance: Double
+    insightText: String
 ) {
-    val insightText = when {
-        totalSpent == 0.0 ->
-            "Add your first expense to start receiving smart spending insights."
-
-        remainingBalance < 0 ->
-            "You are over your monthly income. Review your spending categories."
-
-        totalSpent >= 4000.0 ->
-            "You have used most of your monthly income. Consider reducing flexible expenses."
-
-        else ->
-            "You are managing your spending well this month."
-    }
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -618,6 +625,7 @@ private fun InsightCard(
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
             )
+
             Text(
                 text = insightText,
                 color = TextSecondary
@@ -625,6 +633,7 @@ private fun InsightCard(
         }
     }
 }
+
 @Composable
 private fun SearchSection(
     query: String,
