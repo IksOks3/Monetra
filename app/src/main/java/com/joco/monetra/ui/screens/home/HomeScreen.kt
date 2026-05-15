@@ -63,10 +63,7 @@ import com.joco.monetra.viewmodel.HomeViewModel
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import com.joco.monetra.utils.shareTransactionsCsv
-import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.FileProvider
-import java.io.File
 import com.joco.monetra.utils.formatCurrency
 
 @Composable
@@ -155,15 +152,11 @@ fun HomeScreen(
                     "Highest Amount" ->
                         list.sortedByDescending {
                             it.amount
-                                .replace("-€", "")
-                                .toDoubleOrNull() ?: 0.0
                         }
 
                     "Lowest Amount" ->
                         list.sortedBy {
                             it.amount
-                                .replace("-€", "")
-                                .toDoubleOrNull() ?: 0.0
                         }
 
                     else ->
@@ -221,6 +214,7 @@ fun HomeScreen(
     selectedTransaction?.let { transaction ->
         TransactionDetailsDialog(
             transaction = transaction,
+            currencySymbol = selectedCurrency.symbol,
             onDismiss = {
                 selectedTransaction = null
             },
@@ -381,6 +375,7 @@ private fun HomeContent(
             RecentTransactionsSection(
                 transactions = transactions,
                 isFiltering = isFiltering,
+                currencySymbol = currencySymbol,
                 onTransactionClick = onTransactionClick
             )
         }
@@ -688,6 +683,7 @@ private fun CategoryFilterChips(
 private fun RecentTransactionsSection(
     transactions: List<TransactionUi>,
     isFiltering: Boolean,
+    currencySymbol: String,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
     Card(
@@ -725,6 +721,7 @@ private fun RecentTransactionsSection(
                 transactions.forEachIndexed { index, transaction ->
                     TransactionRow(
                         transaction = transaction,
+                        currencySymbol = currencySymbol,
                         onClick = {
                             onTransactionClick(transaction)
                         }
@@ -742,6 +739,7 @@ private fun RecentTransactionsSection(
 @Composable
 private fun TransactionRow(
     transaction: TransactionUi,
+    currencySymbol: String,
     onClick: () -> Unit
 ) {
     Row(
@@ -784,7 +782,7 @@ private fun TransactionRow(
         }
 
         Text(
-            text = transaction.amount,
+            text = "-${formatCurrency(transaction.amount, currencySymbol)}",
             color = if (transaction.isExpense) TextPrimary else AccentGreen,
             fontWeight = FontWeight.SemiBold
         )
@@ -794,6 +792,7 @@ private fun TransactionRow(
 @Composable
 private fun TransactionDetailsDialog(
     transaction: TransactionUi,
+    currencySymbol: String,
     onDismiss: () -> Unit,
     onDelete: () -> Unit,
     onEdit: () -> Unit
@@ -813,7 +812,7 @@ private fun TransactionDetailsDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Amount: ${transaction.amount}",
+                    text = "Amount: -${formatCurrency(transaction.amount, currencySymbol)}",
                     color = TextPrimary
                 )
                 Text(

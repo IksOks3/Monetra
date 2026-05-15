@@ -64,10 +64,7 @@ fun EditTransactionScreen(
     LaunchedEffect(transaction) {
         transaction?.let {
             title = it.title
-            amount = it.amount
-                .replace("-€", "")
-                .replace("+€", "")
-                .replace(",", "")
+            amount = it.amount.toString()
             category = it.category
             date = it.date
             notes = it.notes

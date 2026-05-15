@@ -16,7 +16,7 @@ fun shareTransactionsCsv(
         listOf(
             transaction.title,
             transaction.category,
-            transaction.amount,
+            transaction.amount.toString(),
             transaction.date,
             transaction.notes
         ).joinToString(separator = ",") { value ->

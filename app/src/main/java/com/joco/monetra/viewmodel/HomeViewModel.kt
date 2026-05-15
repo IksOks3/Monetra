@@ -52,7 +52,7 @@ class HomeViewModel(
                         id = expense.id,
                         title = expense.title,
                         category = expense.category,
-                        amount = "-€%.2f".format(expense.amount),
+                        amount = expense.amount,
                         date = expense.date,
                         notes = expense.notes,
                         isExpense = true
@@ -322,11 +322,7 @@ class HomeViewModel(
                     id = transaction.id,
                     title = transaction.title,
                     category = transaction.category,
-                    amount = transaction.amount
-                        .replace("-€", "")
-                        .replace("+€", "")
-                        .replace(",", "")
-                        .toDoubleOrNull() ?: 0.0,
+                    amount = transaction.amount,
                     date = transaction.date,
                     notes = transaction.notes
                 )

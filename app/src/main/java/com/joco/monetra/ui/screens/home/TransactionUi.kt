@@ -4,7 +4,7 @@ data class TransactionUi(
     val id: Int,
     val title: String,
     val category: String,
-    val amount: String,
+    val amount: Double,
     val date: String,
     val notes: String,
     val isExpense: Boolean
