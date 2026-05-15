@@ -1,0 +1,222 @@
+package com.joco.monetra.ui.screens.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.joco.monetra.ui.components.MonetraBottomBar
+import com.joco.monetra.ui.theme.AccentBlue
+import com.joco.monetra.ui.theme.CardDark
+import com.joco.monetra.ui.theme.DangerRed
+import com.joco.monetra.ui.theme.Midnight
+import com.joco.monetra.ui.theme.TextPrimary
+import com.joco.monetra.ui.theme.TextSecondary
+
+@Composable
+fun SettingsScreen(
+    navController: NavController
+) {
+    Scaffold(
+        containerColor = Midnight,
+        bottomBar = {
+            MonetraBottomBar(navController = navController)
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Midnight)
+                .padding(paddingValues)
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            Text(
+                text = "Settings",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+
+            SettingsSectionCard(
+                title = "Data",
+                items = listOf(
+                    SettingsItemUi(
+                        title = "Export transactions",
+                        subtitle = "Download your expense history as a CSV file.",
+                        iconType = SettingsIconType.Export,
+                        actionText = "Export",
+                        isDanger = false
+                    ),
+                    SettingsItemUi(
+                        title = "Reset all data",
+                        subtitle = "Remove all expenses, budgets, income and recurring bills.",
+                        iconType = SettingsIconType.Delete,
+                        actionText = "Reset",
+                        isDanger = true
+                    )
+                )
+            )
+
+            SettingsSectionCard(
+                title = "Preferences",
+                items = listOf(
+                    SettingsItemUi(
+                        title = "Currency",
+                        subtitle = "EUR (€)",
+                        iconType = SettingsIconType.Currency,
+                        actionText = "Change",
+                        isDanger = false
+                    ),
+                    SettingsItemUi(
+                        title = "Theme",
+                        subtitle = "Dark mode enabled",
+                        iconType = SettingsIconType.Theme,
+                        actionText = "Edit",
+                        isDanger = false
+                    )
+                )
+            )
+
+            SettingsSectionCard(
+                title = "About",
+                items = listOf(
+                    SettingsItemUi(
+                        title = "Monetra",
+                        subtitle = "Smart expense tracker portfolio app • Version 1.0",
+                        iconType = SettingsIconType.Info,
+                        actionText = "Info",
+                        isDanger = false
+                    )
+                )
+            )
+        }
+    }
+}
+
+private data class SettingsItemUi(
+    val title: String,
+    val subtitle: String,
+    val iconType: SettingsIconType,
+    val actionText: String,
+    val isDanger: Boolean
+)
+
+private enum class SettingsIconType {
+    Export,
+    Delete,
+    Currency,
+    Theme,
+    Info
+}
+
+@Composable
+private fun SettingsSectionCard(
+    title: String,
+    items: List<SettingsItemUi>
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = CardDark)
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(
+                text = title,
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+
+            items.forEachIndexed { index, item ->
+                SettingsRow(item = item)
+
+                if (index != items.lastIndex) {
+                    HorizontalDivider(color = Midnight)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsRow(
+    item: SettingsItemUi
+) {
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = when (item.iconType) {
+                    SettingsIconType.Export -> Icons.Outlined.FileDownload
+                    SettingsIconType.Delete -> Icons.Outlined.DeleteSweep
+                    SettingsIconType.Currency -> Icons.Outlined.Payments
+                    SettingsIconType.Theme -> Icons.Outlined.Palette
+                    SettingsIconType.Info -> Icons.Outlined.Info
+                },
+                contentDescription = item.title,
+                tint = if (item.isDanger) DangerRed else AccentBlue
+            )
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = item.title,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Text(
+                    text = item.subtitle,
+                    color = TextSecondary
+                )
+            }
+        }
+
+        TextButton(
+            onClick = {
+                // We will connect actions later.
+            }
+        ) {
+            Text(
+                text = item.actionText,
+                color = if (item.isDanger) DangerRed else AccentBlue
+            )
+        }
+    }
+}

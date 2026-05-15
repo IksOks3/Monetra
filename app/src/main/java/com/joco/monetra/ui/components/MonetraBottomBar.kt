@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Wallet
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -28,7 +29,8 @@ fun MonetraBottomBar(navController: NavController) {
     val items = listOf(
         Triple(Screen.Home.route, "Home", Icons.Outlined.Home),
         Triple(Screen.Analytics.route, "Analytics", Icons.Outlined.Analytics),
-        Triple(Screen.Budget.route, "Budget", Icons.Outlined.Wallet)
+        Triple(Screen.Budget.route, "Budget", Icons.Outlined.Wallet),
+        Triple(Screen.Settings.route, "Settings", Icons.Outlined.Settings)
     )
 
     NavigationBar(
@@ -43,7 +45,9 @@ fun MonetraBottomBar(navController: NavController) {
                 onClick = {
                     if (currentRoute != route) {
                         navController.navigate(route) {
-                            popUpTo(Screen.Home.route) { saveState = true }
+                            popUpTo(Screen.Home.route) {
+                                saveState = true
+                            }
                             launchSingleTop = true
                             restoreState = true
                         }

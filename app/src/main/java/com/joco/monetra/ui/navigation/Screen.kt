@@ -5,6 +5,7 @@ sealed class Screen(val route: String) {
     data object Analytics : Screen("analytics")
     data object Budget : Screen("budget")
     data object AddExpense : Screen("add_expense")
+    data object Settings : Screen("settings")
     object AddRecurringBill : Screen("add_recurring_bill")
 
     data object EditTransaction : Screen("edit_transaction/{transactionId}") {
