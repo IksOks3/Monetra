@@ -14,4 +14,7 @@ interface IncomeDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveIncome(income: IncomeEntity)
+
+    @Query("DELETE FROM income")
+    suspend fun deleteIncome()
 }

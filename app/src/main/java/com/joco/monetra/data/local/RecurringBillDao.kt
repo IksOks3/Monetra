@@ -26,4 +26,7 @@ interface RecurringBillDao {
 
     @Update
     suspend fun updateRecurringBill(bill: RecurringBillEntity)
+
+    @Query("DELETE FROM recurring_bills")
+    suspend fun deleteAllRecurringBills()
 }

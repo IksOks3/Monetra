@@ -401,6 +401,12 @@ class HomeViewModel(
             )
         }
     }
+
+    fun resetAllData() {
+        viewModelScope.launch {
+            repository.resetAllData()
+        }
+    }
 }
 
 class HomeViewModelFactory(

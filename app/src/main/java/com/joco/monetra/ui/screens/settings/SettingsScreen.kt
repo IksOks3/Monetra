@@ -3,7 +3,7 @@ package com.joco.monetra.ui.screens.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -25,9 +26,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.joco.monetra.ui.components.MonetraBottomBar
 import com.joco.monetra.ui.theme.AccentBlue
@@ -36,17 +44,16 @@ import com.joco.monetra.ui.theme.DangerRed
 import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joco.monetra.utils.shareTransactionsCsv
 import com.joco.monetra.viewmodel.HomeViewModel
-import androidx.compose.runtime.getValue
 
 @Composable
 fun SettingsScreen(
     navController: NavController,
     viewModel: HomeViewModel
 ) {
+    var showResetDialog by remember { mutableStateOf(false) }
+
     val context = LocalContext.current
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
 
@@ -94,7 +101,9 @@ fun SettingsScreen(
                         iconType = SettingsIconType.Delete,
                         actionText = "Reset",
                         isDanger = true,
-                        onClick = {}
+                        onClick = {
+                            showResetDialog = true
+                        }
                     )
                 )
             )
@@ -135,6 +144,53 @@ fun SettingsScreen(
                 )
             )
         }
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showResetDialog = false
+            },
+            containerColor = CardDark,
+            title = {
+                Text(
+                    text = "Reset all data?",
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "This will permanently remove all expenses, budgets, income and recurring bills.",
+                    color = TextSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.resetAllData()
+                        showResetDialog = false
+                    }
+                ) {
+                    Text(
+                        text = "Reset",
+                        color = DangerRed
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showResetDialog = false
+                    }
+                ) {
+                    Text(
+                        text = "Cancel",
+                        color = AccentBlue
+                    )
+                }
+            }
+        )
     }
 }
 
@@ -190,15 +246,15 @@ private fun SettingsSectionCard(
 private fun SettingsRow(
     item: SettingsItemUi
 ) {
-    androidx.compose.foundation.layout.Row(
+    Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        androidx.compose.foundation.layout.Row(
+        Row(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = when (item.iconType) {
@@ -230,7 +286,7 @@ private fun SettingsRow(
 
         TextButton(
             onClick = item.onClick
-        ){
+        ) {
             Text(
                 text = item.actionText,
                 color = if (item.isDanger) DangerRed else AccentBlue

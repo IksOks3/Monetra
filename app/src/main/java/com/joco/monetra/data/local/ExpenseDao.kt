@@ -22,4 +22,7 @@ interface ExpenseDao {
 
     @Update
     suspend fun updateExpense(expense: ExpenseEntity)
+
+    @Query("DELETE FROM expenses")
+    suspend fun deleteAllExpenses()
 }
