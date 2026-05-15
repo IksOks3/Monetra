@@ -54,6 +54,9 @@ fun SettingsScreen(
 ) {
     var showResetDialog by remember { mutableStateOf(false) }
 
+    var showCurrencyDialog by remember { mutableStateOf(false) }
+    val selectedCurrency by viewModel.selectedCurrency.collectAsStateWithLifecycle()
+
     val context = LocalContext.current
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
 
@@ -113,11 +116,13 @@ fun SettingsScreen(
                 items = listOf(
                     SettingsItemUi(
                         title = "Currency",
-                        subtitle = "EUR (€)",
+                        subtitle = "${selectedCurrency.code} (${selectedCurrency.symbol})",
                         iconType = SettingsIconType.Currency,
                         actionText = "Change",
                         isDanger = false,
-                        onClick = {}
+                        onClick = {
+                            showCurrencyDialog = true
+                        }
                     ),
                     SettingsItemUi(
                         title = "Theme",
@@ -189,6 +194,21 @@ fun SettingsScreen(
                         color = AccentBlue
                     )
                 }
+            }
+        )
+    }
+
+    if (showCurrencyDialog) {
+        CurrencyPickerDialog(
+            onDismiss = {
+                showCurrencyDialog = false
+            },
+            onCurrencySelected = { code, symbol ->
+                viewModel.saveCurrency(
+                    code = code,
+                    symbol = symbol
+                )
+                showCurrencyDialog = false
             }
         )
     }
@@ -293,4 +313,56 @@ private fun SettingsRow(
             )
         }
     }
+}
+
+@Composable
+private fun CurrencyPickerDialog(
+    onDismiss: () -> Unit,
+    onCurrencySelected: (String, String) -> Unit
+) {
+    val currencies = listOf(
+        "EUR" to "€",
+        "USD" to "$",
+        "GBP" to "£",
+        "BAM" to "KM"
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = CardDark,
+        title = {
+            Text(
+                text = "Choose currency",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                currencies.forEach { (code, symbol) ->
+                    TextButton(
+                        onClick = {
+                            onCurrencySelected(code, symbol)
+                        }
+                    ) {
+                        Text(
+                            text = "$code ($symbol)",
+                            color = AccentBlue
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = "Cancel",
+                    color = TextSecondary
+                )
+            }
+        }
+    )
 }

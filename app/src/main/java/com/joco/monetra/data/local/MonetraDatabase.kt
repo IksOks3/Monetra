@@ -8,9 +8,10 @@ import androidx.room.RoomDatabase
         ExpenseEntity::class,
         BudgetEntity::class,
         IncomeEntity::class,
-        RecurringBillEntity::class
+        RecurringBillEntity::class,
+        AppSettingsEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class MonetraDatabase : RoomDatabase() {
@@ -18,4 +19,5 @@ abstract class MonetraDatabase : RoomDatabase() {
     abstract fun budgetDao(): BudgetDao
     abstract fun incomeDao(): IncomeDao
     abstract fun recurringBillDao(): RecurringBillDao
+    abstract fun appSettingsDao(): AppSettingsDao
 }

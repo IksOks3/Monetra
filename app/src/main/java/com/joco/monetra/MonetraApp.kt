@@ -25,7 +25,8 @@ class MonetraApp : Application() {
             expenseDao = database.expenseDao(),
             budgetDao = database.budgetDao(),
             incomeDao = database.incomeDao(),
-            recurringBillDao = database.recurringBillDao()
+            recurringBillDao = database.recurringBillDao(),
+            appSettingsDao = database.appSettingsDao()
         )
     }
 }

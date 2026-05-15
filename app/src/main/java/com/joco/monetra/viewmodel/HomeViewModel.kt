@@ -24,6 +24,11 @@ data class RecurringBillUi(
     val lastPaidDate: String?
 )
 
+data class CurrencyUi(
+    val code: String,
+    val symbol: String
+)
+
 class HomeViewModel(
     private val repository: ExpenseRepository
 ) : ViewModel() {
@@ -273,6 +278,23 @@ class HomeViewModel(
                 initialValue = null
             )
 
+    val selectedCurrency: StateFlow<CurrencyUi> =
+        repository.getSettings()
+            .map { settings ->
+                CurrencyUi(
+                    code = settings?.currencyCode ?: "EUR",
+                    symbol = settings?.currencySymbol ?: "€"
+                )
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = CurrencyUi(
+                    code = "EUR",
+                    symbol = "€"
+                )
+            )
+
     fun addExpense(
         title: String,
         category: String,
@@ -405,6 +427,18 @@ class HomeViewModel(
     fun resetAllData() {
         viewModelScope.launch {
             repository.resetAllData()
+        }
+    }
+
+    fun saveCurrency(
+        code: String,
+        symbol: String
+    ) {
+        viewModelScope.launch {
+            repository.saveCurrency(
+                currencyCode = code,
+                currencySymbol = symbol
+            )
         }
     }
 }
