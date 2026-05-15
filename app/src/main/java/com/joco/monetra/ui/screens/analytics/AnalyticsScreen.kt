@@ -28,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import com.joco.monetra.ui.components.MonetraBottomBar
+import com.joco.monetra.utils.formatCurrency
 
 @Composable
 fun AnalyticsScreen(
@@ -38,6 +39,8 @@ fun AnalyticsScreen(
     val transactionCount by viewModel.transactionCount.collectAsState()
     val topCategory by viewModel.topCategory.collectAsState()
     val categorySpending by viewModel.categorySpending.collectAsState()
+    val selectedCurrency by viewModel.selectedCurrency.collectAsState()
+    val currencySymbol = selectedCurrency.symbol
 
     Scaffold(
         containerColor = Midnight,
@@ -64,7 +67,7 @@ fun AnalyticsScreen(
 
             SummaryCard(
                 title = "Monthly Spending",
-                value = "€${"%.2f".format(totalSpent)}"
+                value = formatCurrency(totalSpent, currencySymbol)
             )
 
             Row(
@@ -87,12 +90,14 @@ fun AnalyticsScreen(
             TrendCard()
 
             CategorySpendingCard(
-                categories = categorySpending
+                categories = categorySpending,
+                currencySymbol = currencySymbol
             )
 
             InsightCard(
                 totalSpent = totalSpent,
-                topCategory = topCategory
+                topCategory = topCategory,
+                currencySymbol = currencySymbol
             )
         }
     }
@@ -225,7 +230,8 @@ fun TrendCard() {
 @Composable
 fun InsightCard(
     totalSpent: Double,
-    topCategory: String
+    topCategory: String,
+    currencySymbol: String
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -251,7 +257,7 @@ fun InsightCard(
                 text = if (totalSpent == 0.0) {
                     "No analytics yet. Add your first expense to generate insights."
                 } else {
-                    "You've recorded €${"%.2f".format(totalSpent)} in expenses so far. Your top category is $topCategory."
+                    "You've recorded ${formatCurrency(totalSpent, currencySymbol)} in expenses so far. Your top category is $topCategory."
                 },
                 color = TextPrimary
             )
@@ -261,7 +267,8 @@ fun InsightCard(
 
 @Composable
 fun CategorySpendingCard(
-    categories: List<CategorySpendingUi>
+    categories: List<CategorySpendingUi>,
+    currencySymbol: String
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -287,7 +294,10 @@ fun CategorySpendingCard(
                 )
             } else {
                 categories.forEach { category ->
-                    CategorySpendingRow(category = category)
+                    CategorySpendingRow(
+                        category = category,
+                        currencySymbol = currencySymbol
+                    )
                 }
             }
         }
@@ -296,13 +306,14 @@ fun CategorySpendingCard(
 
 @Composable
 fun CategorySpendingRow(
-    category: CategorySpendingUi
+    category: CategorySpendingUi,
+    currencySymbol: String
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "${category.category} • €${"%.2f".format(category.amount)}",
+            text = "${category.category} • ${formatCurrency(category.amount, currencySymbol)}",
             color = TextPrimary,
             fontWeight = FontWeight.SemiBold
         )

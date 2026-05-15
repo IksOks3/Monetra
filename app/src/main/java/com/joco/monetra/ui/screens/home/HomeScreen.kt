@@ -67,6 +67,7 @@ import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import java.io.File
+import com.joco.monetra.utils.formatCurrency
 
 @Composable
 fun HomeScreen(
@@ -81,6 +82,7 @@ fun HomeScreen(
     val topCategory by viewModel.topCategory.collectAsStateWithLifecycle()
     val budgetAlert by viewModel.budgetAlert.collectAsStateWithLifecycle()
     val paidRecurringBillsCount by viewModel.paidRecurringBillsCount.collectAsStateWithLifecycle()
+    val selectedCurrency by viewModel.selectedCurrency.collectAsStateWithLifecycle()
 
     var selectedTransaction by remember { mutableStateOf<TransactionUi?>(null) }
     var transactionPendingDelete by remember { mutableStateOf<TransactionUi?>(null) }
@@ -184,6 +186,7 @@ fun HomeScreen(
             monthlyIncome = monthlyIncome,
             totalSpent = totalSpent,
             remainingBalance = remainingBalance,
+            currencySymbol = selectedCurrency.symbol,
             searchQuery = searchQuery,
             recurringBillsTotal = recurringBillsTotal,
             homeInsightText = homeInsightText,
@@ -271,6 +274,7 @@ private fun HomeContent(
     monthlyIncome: Double,
     totalSpent: Double,
     remainingBalance: Double,
+    currencySymbol: String,
     homeInsightText: String,
     onSaveIncome: (Double) -> Unit,
     searchQuery: String,
@@ -306,13 +310,15 @@ private fun HomeContent(
             BalanceCard(
                 monthlyIncome = monthlyIncome,
                 totalSpent = totalSpent,
-                remainingBalance = remainingBalance
+                remainingBalance = remainingBalance,
+                currencySymbol = currencySymbol
             )
         }
 
         item {
             IncomeSettingCard(
                 monthlyIncome = monthlyIncome,
+                currencySymbol = currencySymbol,
                 onSaveIncome = onSaveIncome
             )
         }
@@ -322,6 +328,7 @@ private fun HomeContent(
                 bills = recurringBills,
                 recurringBillsTotal = recurringBillsTotal,
                 paidRecurringBillsCount = paidRecurringBillsCount,
+                currencySymbol = currencySymbol,
                 navController = navController,
                 onDeleteBill = onDeleteRecurringBill,
                 onPayBill = onPayRecurringBill
@@ -419,7 +426,8 @@ private fun HomeHeader() {
 private fun BalanceCard(
     monthlyIncome: Double,
     totalSpent: Double,
-    remainingBalance: Double
+    remainingBalance: Double,
+    currencySymbol: String
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -443,7 +451,7 @@ private fun BalanceCard(
                 )
 
                 Text(
-                    text = "€${"%.2f".format(remainingBalance)}",
+                    text = formatCurrency(remainingBalance, currencySymbol),
                     color = TextPrimary,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -454,11 +462,11 @@ private fun BalanceCard(
                 ) {
                     BalanceInfoBlock(
                         label = "Income",
-                        value = "€${"%.2f".format(monthlyIncome)}"
+                        value = formatCurrency(monthlyIncome, currencySymbol)
                     )
                     BalanceInfoBlock(
                         label = "Expenses",
-                        value = "€${"%.2f".format(totalSpent)}"
+                        value = formatCurrency(totalSpent, currencySymbol)
                     )
                 }
             }
@@ -940,6 +948,7 @@ private fun SortSection(
 @Composable
 private fun IncomeSettingCard(
     monthlyIncome: Double,
+    currencySymbol: String,
     onSaveIncome: (Double) -> Unit
 ) {
     var incomeInput by remember { mutableStateOf("") }
@@ -960,7 +969,7 @@ private fun IncomeSettingCard(
             )
 
             Text(
-                text = "Current: €${"%.2f".format(monthlyIncome)}",
+                text = "Current: ${formatCurrency(monthlyIncome, currencySymbol)}",
                 color = TextSecondary
             )
 
@@ -1006,6 +1015,7 @@ private fun UpcomingBillsCard(
     recurringBillsTotal: Double,
     paidRecurringBillsCount: Int,
     navController: NavController,
+    currencySymbol: String,
     onDeleteBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
     onPayBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit
 ){
@@ -1042,7 +1052,7 @@ private fun UpcomingBillsCard(
             }
 
             Text(
-                text = "${bills.size} bills • €${"%.2f".format(recurringBillsTotal)} fixed costs • $paidRecurringBillsCount paid",
+                text = "${bills.size} bills • ${formatCurrency(recurringBillsTotal, currencySymbol)} fixed costs • $paidRecurringBillsCount paid",
                 color = TextSecondary
             )
 
@@ -1081,7 +1091,7 @@ private fun UpcomingBillsCard(
                         }
 
                         Text(
-                            text = "€${"%.2f".format(bill.amount)}",
+                            text = formatCurrency(bill.amount, currencySymbol),
                             color = TextPrimary,
                             fontWeight = FontWeight.SemiBold
                         )

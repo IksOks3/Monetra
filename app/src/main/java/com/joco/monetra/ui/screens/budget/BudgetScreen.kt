@@ -37,6 +37,7 @@ import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.viewmodel.HomeViewModel
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import com.joco.monetra.utils.formatCurrency
 
 @Composable
 fun BudgetScreen(
@@ -49,6 +50,8 @@ fun BudgetScreen(
     val budgetProgress by viewModel.budgetProgress.collectAsStateWithLifecycle()
     val categoryBudgets by viewModel.categoryBudgets.collectAsStateWithLifecycle()
     val budgetAlert by viewModel.budgetAlert.collectAsStateWithLifecycle()
+    val selectedCurrency by viewModel.selectedCurrency.collectAsStateWithLifecycle()
+    val currencySymbol = selectedCurrency.symbol
 
     var budgetInput by remember { mutableStateOf("") }
 
@@ -142,7 +145,7 @@ fun BudgetScreen(
                     )
 
                     Text(
-                        text = if (monthlyBudget == 0.0) "Not set" else "€${"%.2f".format(monthlyBudget)}",
+                        text = if (monthlyBudget == 0.0) "Not set" else formatCurrency(monthlyBudget, currencySymbol),
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
@@ -197,14 +200,14 @@ fun BudgetScreen(
                     )
 
                     Text(
-                        text = "Spent: €${"%.2f".format(totalSpent)}",
+                        text = "Spent: ${formatCurrency(totalSpent, currencySymbol)}",
                         color = TextSecondary
                     )
 
                     if (monthlyBudget > 0) {
 
                         Text(
-                            text = "Remaining: €${"%.2f".format(remainingBudget)}",
+                            text = "Remaining: ${formatCurrency(remainingBudget, currencySymbol)}",
                             color = if (remainingBudget < 0) DangerRed else TextSecondary
                         )
 
@@ -242,7 +245,10 @@ fun BudgetScreen(
                     )
 
                     categoryBudgets.forEach { budget ->
-                        CategoryBudgetRow(budget = budget)
+                        CategoryBudgetRow(
+                            budget = budget,
+                            currencySymbol = currencySymbol
+                        )
                     }
                 }
             }
@@ -252,7 +258,8 @@ fun BudgetScreen(
 
 @Composable
 private fun CategoryBudgetRow(
-    budget: CategoryBudgetUi
+    budget: CategoryBudgetUi,
+    currencySymbol: String
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -265,7 +272,7 @@ private fun CategoryBudgetRow(
         )
 
         Text(
-            text = "€${"%.2f".format(budget.spent)} / €${"%.2f".format(budget.limit)}",
+            text = "${formatCurrency(budget.spent, currencySymbol)} / ${formatCurrency(budget.limit, currencySymbol)}",
             color = if (budget.isOverLimit) DangerRed else TextSecondary
         )
 
@@ -276,9 +283,9 @@ private fun CategoryBudgetRow(
 
         Text(
             text = if (budget.isOverLimit) {
-                "Over limit by €${"%.2f".format(-budget.remaining)}"
+                "Over limit by ${formatCurrency(-budget.remaining, currencySymbol)}"
             } else {
-                "Remaining €${"%.2f".format(budget.remaining)}"
+                "Remaining ${formatCurrency(budget.remaining, currencySymbol)}"
             },
             color = if (budget.isOverLimit) DangerRed else TextSecondary
         )
