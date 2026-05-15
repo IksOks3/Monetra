@@ -36,11 +36,20 @@ import com.joco.monetra.ui.theme.DangerRed
 import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joco.monetra.utils.shareTransactionsCsv
+import com.joco.monetra.viewmodel.HomeViewModel
+import androidx.compose.runtime.getValue
 
 @Composable
 fun SettingsScreen(
-    navController: NavController
+    navController: NavController,
+    viewModel: HomeViewModel
 ) {
+    val context = LocalContext.current
+    val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+
     Scaffold(
         containerColor = Midnight,
         bottomBar = {
@@ -71,14 +80,21 @@ fun SettingsScreen(
                         subtitle = "Download your expense history as a CSV file.",
                         iconType = SettingsIconType.Export,
                         actionText = "Export",
-                        isDanger = false
+                        isDanger = false,
+                        onClick = {
+                            shareTransactionsCsv(
+                                context = context,
+                                transactions = transactions
+                            )
+                        }
                     ),
                     SettingsItemUi(
                         title = "Reset all data",
                         subtitle = "Remove all expenses, budgets, income and recurring bills.",
                         iconType = SettingsIconType.Delete,
                         actionText = "Reset",
-                        isDanger = true
+                        isDanger = true,
+                        onClick = {}
                     )
                 )
             )
@@ -91,14 +107,16 @@ fun SettingsScreen(
                         subtitle = "EUR (€)",
                         iconType = SettingsIconType.Currency,
                         actionText = "Change",
-                        isDanger = false
+                        isDanger = false,
+                        onClick = {}
                     ),
                     SettingsItemUi(
                         title = "Theme",
                         subtitle = "Dark mode enabled",
                         iconType = SettingsIconType.Theme,
                         actionText = "Edit",
-                        isDanger = false
+                        isDanger = false,
+                        onClick = {}
                     )
                 )
             )
@@ -111,7 +129,8 @@ fun SettingsScreen(
                         subtitle = "Smart expense tracker portfolio app • Version 1.0",
                         iconType = SettingsIconType.Info,
                         actionText = "Info",
-                        isDanger = false
+                        isDanger = false,
+                        onClick = {}
                     )
                 )
             )
@@ -124,7 +143,8 @@ private data class SettingsItemUi(
     val subtitle: String,
     val iconType: SettingsIconType,
     val actionText: String,
-    val isDanger: Boolean
+    val isDanger: Boolean,
+    val onClick: () -> Unit
 )
 
 private enum class SettingsIconType {
@@ -209,10 +229,8 @@ private fun SettingsRow(
         }
 
         TextButton(
-            onClick = {
-                // We will connect actions later.
-            }
-        ) {
+            onClick = item.onClick
+        ){
             Text(
                 text = item.actionText,
                 color = if (item.isDanger) DangerRed else AccentBlue

@@ -56,7 +56,8 @@ fun MonetraNavGraph() {
 
         composable(Screen.Settings.route) {
             SettingsScreen(
-                navController = navController
+                navController = navController,
+                viewModel = homeViewModel
             )
         }
 
