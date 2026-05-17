@@ -65,6 +65,7 @@ import androidx.compose.material3.ButtonDefaults
 import com.joco.monetra.utils.shareTransactionsCsv
 import androidx.compose.ui.platform.LocalContext
 import com.joco.monetra.utils.formatCurrency
+import com.joco.monetra.utils.formatDisplayDate
 
 @Composable
 fun HomeScreen(
@@ -763,46 +764,62 @@ private fun TransactionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .clip(CircleShape)
+                .background(Midnight),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(Midnight),
-                contentAlignment = Alignment.Center
+            Icon(
+                imageVector = Icons.Outlined.MoreHoriz,
+                contentDescription = transaction.title,
+                tint = TextPrimary
+            )
+        }
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = transaction.title,
+                color = TextPrimary,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
+            )
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.MoreHoriz,
-                    contentDescription = transaction.title,
-                    tint = TextPrimary
-                )
-            }
 
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = transaction.title,
-                    color = TextPrimary,
-                    fontWeight = FontWeight.SemiBold
+                    text = transaction.category,
+                    color = TextSecondary,
+                    maxLines = 1
                 )
+
                 Text(
-                    text = "${transaction.category} • ${transaction.date}",
-                    color = TextSecondary
+                    text = formatDisplayDate(transaction.date),
+                    color = TextSecondary,
+                    maxLines = 1
                 )
             }
         }
 
+        Spacer(modifier = Modifier.width(12.dp))
+
         Text(
             text = "-${formatCurrency(transaction.amount, currencySymbol)}",
             color = if (transaction.isExpense) TextPrimary else AccentGreen,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
         )
     }
 }
@@ -838,7 +855,7 @@ private fun TransactionDetailsDialog(
                     color = TextSecondary
                 )
                 Text(
-                    text = "Date: ${transaction.date}",
+                    text = "Date: ${formatDisplayDate(transaction.date)}",
                     color = TextSecondary
                 )
                 Text(
@@ -1102,7 +1119,9 @@ private fun UpcomingBillsCard(
                             )
 
                             Text(
-                                text = bill.lastPaidDate?.let { "Last paid: $it" } ?: "Not paid yet",
+                                text = bill.lastPaidDate?.let {
+                                    "Last paid: ${formatDisplayDate(it)}"
+                                } ?: "Not paid yet",
                                 color = TextSecondary
                             )
                         }

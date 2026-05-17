@@ -35,12 +35,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.joco.monetra.ui.components.MonetraBottomBar
 import com.joco.monetra.ui.screens.home.TransactionUi
+import com.joco.monetra.ui.theme.AccentGreen
 import com.joco.monetra.ui.theme.CardDark
 import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.utils.formatCurrency
 import com.joco.monetra.viewmodel.HomeViewModel
+import com.joco.monetra.utils.formatDisplayDate
 
 @Composable
 fun AllTransactionsScreen(
@@ -119,49 +121,65 @@ private fun TransactionListRow(
     currencySymbol: String
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(Midnight),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.MoreHoriz,
-                    contentDescription = transaction.title,
-                    tint = TextPrimary
-                )
-            }
 
-            Spacer(modifier = Modifier.width(12.dp))
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .clip(CircleShape)
+                .background(Midnight),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.MoreHoriz,
+                contentDescription = transaction.title,
+                tint = TextPrimary
+            )
+        }
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+
+            Text(
+                text = transaction.title,
+                color = TextPrimary,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
+            )
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
+
                 Text(
-                    text = transaction.title,
-                    color = TextPrimary,
-                    fontWeight = FontWeight.SemiBold
+                    text = transaction.category,
+                    color = TextSecondary,
+                    maxLines = 1
                 )
 
                 Text(
-                    text = "${transaction.category} • ${transaction.date}",
-                    color = TextSecondary
+                    text = formatDisplayDate(transaction.date),
+                    color = TextSecondary,
+                    maxLines = 1
                 )
             }
         }
 
+        Spacer(modifier = Modifier.width(12.dp))
+
         Text(
             text = "-${formatCurrency(transaction.amount, currencySymbol)}",
-            color = TextPrimary,
-            fontWeight = FontWeight.SemiBold
+            color = if (transaction.isExpense) TextPrimary else AccentGreen,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
         )
     }
 }
