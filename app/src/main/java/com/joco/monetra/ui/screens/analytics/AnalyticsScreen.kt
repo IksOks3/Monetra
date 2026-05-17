@@ -30,11 +30,14 @@ import androidx.compose.material3.Scaffold
 import com.joco.monetra.ui.components.MonetraBottomBar
 import com.joco.monetra.utils.formatCurrency
 
+// Main analytics screen that displays spending statistics and insights.
 @Composable
 fun AnalyticsScreen(
     navController: NavController,
     viewModel: HomeViewModel
 ) {
+
+    // Collects analytics data from ViewModel.
     val totalSpent by viewModel.totalSpent.collectAsState()
     val transactionCount by viewModel.transactionCount.collectAsState()
     val topCategory by viewModel.topCategory.collectAsState()
@@ -45,10 +48,14 @@ fun AnalyticsScreen(
 
     Scaffold(
         containerColor = Midnight,
+
+        // Bottom navigation bar.
         bottomBar = {
             MonetraBottomBar(navController = navController)
         }
     ) { paddingValues ->
+
+        // Main scrollable analytics content.
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -60,27 +67,32 @@ fun AnalyticsScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
 
+            // Screen title.
             Text(
                 text = "Analytics",
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
             )
 
+            // Card showing total monthly spending.
             SummaryCard(
                 title = "Monthly Spending",
                 value = formatCurrency(totalSpent, currencySymbol)
             )
 
+            // Row with small analytics cards.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
 
+                // Shows total transaction count.
                 MiniStatCard(
                     title = "Transactions",
                     value = transactionCount.toString(),
                     modifier = Modifier.weight(1f)
                 )
 
+                // Shows most used expense category.
                 MiniStatCard(
                     title = "Top Category",
                     value = topCategory,
@@ -88,6 +100,7 @@ fun AnalyticsScreen(
                 )
             }
 
+            // Weekly spending trend section.
             TrendCard(
                 weeklySpent = weeklyAnalytics.weeklySpent,
                 weeklyBudget = weeklyAnalytics.weeklyBudget,
@@ -96,11 +109,13 @@ fun AnalyticsScreen(
                 currencySymbol = currencySymbol
             )
 
+            // Displays spending distribution by category.
             CategorySpendingCard(
                 categories = categorySpending,
                 currencySymbol = currencySymbol
             )
 
+            // Displays generated financial insight.
             InsightCard(
                 totalSpent = totalSpent,
                 topCategory = topCategory,
@@ -116,6 +131,7 @@ fun SummaryCard(
     value: String
 ) {
 
+    // Large analytics summary card.
     Card(
         colors = CardDefaults.cardColors(
             containerColor = CardDark
@@ -128,6 +144,7 @@ fun SummaryCard(
             modifier = Modifier.padding(24.dp)
         ) {
 
+            // Summary title text.
             Text(
                 text = title,
                 color = TextSecondary
@@ -137,6 +154,7 @@ fun SummaryCard(
                 modifier = Modifier.height(12.dp)
             )
 
+            // Main highlighted value.
             Text(
                 text = value,
                 color = AccentBlue,
@@ -153,6 +171,7 @@ fun MiniStatCard(
     modifier: Modifier = Modifier
 ) {
 
+    // Small analytics card used for quick statistics.
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(
@@ -165,6 +184,7 @@ fun MiniStatCard(
             modifier = Modifier.padding(20.dp)
         ) {
 
+            // Card title text.
             Text(
                 text = title,
                 color = TextSecondary
@@ -174,6 +194,7 @@ fun MiniStatCard(
                 modifier = Modifier.height(8.dp)
             )
 
+            // Card value text.
             Text(
                 text = value,
                 color = TextPrimary,
@@ -192,6 +213,7 @@ fun TrendCard(
     currencySymbol: String
 ) {
 
+    // Card that displays weekly spending progress.
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -204,6 +226,7 @@ fun TrendCard(
             modifier = Modifier.padding(24.dp)
         ) {
 
+            // Trend section title.
             Text(
                 text = "Weekly Spending Trend",
                 color = TextPrimary,
@@ -214,6 +237,7 @@ fun TrendCard(
                 modifier = Modifier.height(24.dp)
             )
 
+            // Displays spent amount compared to weekly budget.
             Text(
                 text = "This week: ${formatCurrency(weeklySpent, currencySymbol)} / ${formatCurrency(weeklyBudget, currencySymbol)}",
                 color = TextSecondary
@@ -223,6 +247,7 @@ fun TrendCard(
                 modifier = Modifier.height(12.dp)
             )
 
+            // Progress bar showing weekly spending percentage.
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier.fillMaxWidth()
@@ -232,6 +257,7 @@ fun TrendCard(
                 modifier = Modifier.height(12.dp)
             )
 
+            // Additional spending insight message.
             Text(
                 text = message,
                 color = TextSecondary
@@ -246,6 +272,8 @@ fun InsightCard(
     topCategory: String,
     currencySymbol: String
 ) {
+
+    // Card that displays automatically generated financial insight.
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -256,6 +284,8 @@ fun InsightCard(
         Column(
             modifier = Modifier.padding(24.dp)
         ) {
+
+            // Insight section title.
             Text(
                 text = "Smart Insight",
                 color = AccentBlue,
@@ -266,6 +296,7 @@ fun InsightCard(
                 modifier = Modifier.height(14.dp)
             )
 
+            // Shows dynamic analytics message based on expense data.
             Text(
                 text = if (totalSpent == 0.0) {
                     "No analytics yet. Add your first expense to generate insights."
@@ -283,6 +314,8 @@ fun CategorySpendingCard(
     categories: List<CategorySpendingUi>,
     currencySymbol: String
 ) {
+
+    // Card showing spending grouped by categories.
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -294,18 +327,23 @@ fun CategorySpendingCard(
             modifier = Modifier.padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+
+            // Section title.
             Text(
                 text = "Spending by Category",
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
             )
 
+            // Shows message if there are no expenses yet.
             if (categories.isEmpty()) {
                 Text(
                     text = "Add expenses to see category breakdown.",
                     color = TextSecondary
                 )
             } else {
+
+                // Displays each category spending row.
                 categories.forEach { category ->
                     CategorySpendingRow(
                         category = category,
@@ -322,15 +360,20 @@ fun CategorySpendingRow(
     category: CategorySpendingUi,
     currencySymbol: String
 ) {
+
+    // Single row showing category spending and progress.
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+
+        // Displays category name and amount spent.
         Text(
             text = "${category.category} • ${formatCurrency(category.amount, currencySymbol)}",
             color = TextPrimary,
             fontWeight = FontWeight.SemiBold
         )
 
+        // Progress bar representing category spending percentage.
         LinearProgressIndicator(
             progress = { category.progress },
             modifier = Modifier.fillMaxWidth()

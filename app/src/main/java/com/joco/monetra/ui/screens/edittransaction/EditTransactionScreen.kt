@@ -52,15 +52,21 @@ fun EditTransactionScreen(
     viewModel: HomeViewModel,
     transactionId: Int
 ) {
+
+    // Collects all transactions from ViewModel.
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+
+    // Finds the transaction that matches the selected ID.
     val transaction = transactions.firstOrNull { it.id == transactionId }
 
+    // State variables used for editable form fields.
     var title by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
 
+    // Loads existing transaction data into the form.
     LaunchedEffect(transaction) {
         transaction?.let {
             title = it.title
@@ -71,7 +77,10 @@ fun EditTransactionScreen(
         }
     }
 
+    // Converts entered amount to Double value.
     val parsedAmount = amount.toDoubleOrNull()
+
+    // Validates form fields before enabling save button.
     val isFormValid =
         title.isNotBlank() &&
                 category.isNotBlank() &&
@@ -80,6 +89,8 @@ fun EditTransactionScreen(
 
     Scaffold(
         containerColor = Midnight,
+
+        // Top app bar with title and back button.
         topBar = {
             TopAppBar(
                 title = {
@@ -108,6 +119,8 @@ fun EditTransactionScreen(
             )
         }
     ) { paddingValues ->
+
+        // Shows message if transaction does not exist.
         if (transaction == null) {
             Column(
                 modifier = Modifier
@@ -117,6 +130,7 @@ fun EditTransactionScreen(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+
                 Text(
                     text = "Transaction not found",
                     color = TextPrimary,
@@ -129,6 +143,8 @@ fun EditTransactionScreen(
                 )
             }
         } else {
+
+            // Main editable transaction content.
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -139,6 +155,8 @@ fun EditTransactionScreen(
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
+
+                // Card containing editable transaction fields.
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
@@ -148,12 +166,14 @@ fun EditTransactionScreen(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
+
                         Text(
                             text = "Update Details",
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold
                         )
 
+                        // Transaction title input field.
                         OutlinedTextField(
                             value = title,
                             onValueChange = {
@@ -167,9 +187,12 @@ fun EditTransactionScreen(
                             shape = RoundedCornerShape(16.dp)
                         )
 
+                        // Transaction amount input field.
                         OutlinedTextField(
                             value = amount,
                             onValueChange = { input ->
+
+                                // Allows only digits and decimal point.
                                 amount = input.filter { it.isDigit() || it == '.' }
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -183,6 +206,7 @@ fun EditTransactionScreen(
                             )
                         )
 
+                        // Transaction category input field.
                         OutlinedTextField(
                             value = category,
                             onValueChange = {
@@ -196,6 +220,7 @@ fun EditTransactionScreen(
                             shape = RoundedCornerShape(16.dp)
                         )
 
+                        // Transaction date input field.
                         OutlinedTextField(
                             value = date,
                             onValueChange = {
@@ -209,6 +234,7 @@ fun EditTransactionScreen(
                             shape = RoundedCornerShape(16.dp)
                         )
 
+                        // Optional notes input field.
                         OutlinedTextField(
                             value = notes,
                             onValueChange = {
@@ -223,9 +249,12 @@ fun EditTransactionScreen(
                     }
                 }
 
+                // Button used for saving edited transaction.
                 Button(
                     onClick = {
                         if (parsedAmount != null) {
+
+                            // Updates transaction with new values.
                             viewModel.updateTransaction(
                                 id = transactionId,
                                 title = title,
@@ -234,6 +263,8 @@ fun EditTransactionScreen(
                                 date = if (date.isBlank()) "Today" else date,
                                 notes = notes
                             )
+
+                            // Returns to previous screen after saving.
                             navController.popBackStack()
                         }
                     },

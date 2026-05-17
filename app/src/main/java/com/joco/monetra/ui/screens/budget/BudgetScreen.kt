@@ -42,11 +42,14 @@ import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.utils.formatCurrency
 import com.joco.monetra.viewmodel.HomeViewModel
 
+// Main budget screen used for managing monthly and category budgets.
 @Composable
 fun BudgetScreen(
     navController: NavController,
     viewModel: HomeViewModel
 ) {
+
+    // Collects budget-related data from ViewModel.
     val monthlyBudget by viewModel.monthlyBudget.collectAsStateWithLifecycle()
     val totalSpent by viewModel.totalSpent.collectAsStateWithLifecycle()
     val remainingBudget by viewModel.remainingBudget.collectAsStateWithLifecycle()
@@ -56,14 +59,19 @@ fun BudgetScreen(
     val selectedCurrency by viewModel.selectedCurrency.collectAsStateWithLifecycle()
     val currencySymbol = selectedCurrency.symbol
 
+    // State used for budget input field.
     var budgetInput by remember { mutableStateOf("") }
 
     Scaffold(
         containerColor = Midnight,
+
+        // Bottom navigation bar.
         bottomBar = {
             MonetraBottomBar(navController = navController)
         }
     ) { paddingValues ->
+
+        // Main scrollable budget content.
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -74,12 +82,15 @@ fun BudgetScreen(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+
+            // Screen title.
             Text(
                 text = "Smart Budget",
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
             )
 
+            // Shows intro card if budget has not been set yet.
             if (monthlyBudget == 0.0) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -90,6 +101,7 @@ fun BudgetScreen(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+
                         Text(
                             text = "Set your first monthly budget",
                             color = TextPrimary,
@@ -104,6 +116,7 @@ fun BudgetScreen(
                 }
             }
 
+            // Displays budget warning alert if needed.
             budgetAlert?.let { alert ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -116,6 +129,7 @@ fun BudgetScreen(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+
                         Text(
                             text = "Budget Alert",
                             color = DangerRed,
@@ -130,6 +144,7 @@ fun BudgetScreen(
                 }
             }
 
+            // Card used for setting and displaying monthly budget.
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
@@ -139,11 +154,13 @@ fun BudgetScreen(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+
                     Text(
                         text = "Monthly Budget",
                         color = TextSecondary
                     )
 
+                    // Displays current monthly budget value.
                     Text(
                         text = if (monthlyBudget == 0.0) {
                             "Not set"
@@ -154,9 +171,12 @@ fun BudgetScreen(
                         fontWeight = FontWeight.Bold
                     )
 
+                    // Input field for entering budget amount.
                     OutlinedTextField(
                         value = budgetInput,
                         onValueChange = {
+
+                            // Allows only numbers and decimal point.
                             budgetInput = it.filter { char -> char.isDigit() || char == '.' }
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -167,9 +187,11 @@ fun BudgetScreen(
                         shape = RoundedCornerShape(16.dp)
                     )
 
+                    // Saves entered monthly budget.
                     Button(
                         onClick = {
                             val parsed = budgetInput.toDoubleOrNull()
+
                             if (parsed != null && parsed > 0.0) {
                                 viewModel.saveBudget(parsed)
                                 budgetInput = ""
@@ -188,6 +210,7 @@ fun BudgetScreen(
                 }
             }
 
+            // Card displaying current budget statistics.
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
@@ -197,18 +220,22 @@ fun BudgetScreen(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+
                     Text(
                         text = "Budget Overview",
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
 
+                    // Displays total amount spent.
                     Text(
                         text = "Spent: ${formatCurrency(totalSpent, currencySymbol)}",
                         color = TextSecondary
                     )
 
+                    // Displays remaining budget and progress bar.
                     if (monthlyBudget > 0) {
+
                         Text(
                             text = "Remaining: ${formatCurrency(remainingBudget, currencySymbol)}",
                             color = if (remainingBudget < 0) DangerRed else TextSecondary
@@ -220,6 +247,7 @@ fun BudgetScreen(
                         )
                     }
 
+                    // Displays dynamic budget status message.
                     Text(
                         text = when {
                             monthlyBudget == 0.0 -> "Set a monthly budget to track your progress."
@@ -232,6 +260,7 @@ fun BudgetScreen(
                 }
             }
 
+            // Card displaying category budget limits.
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
@@ -241,12 +270,14 @@ fun BudgetScreen(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+
                     Text(
                         text = "Category Budgets",
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
 
+                    // Displays all category budget rows.
                     categoryBudgets.forEach { budget ->
                         CategoryBudgetRow(
                             budget = budget,
@@ -266,28 +297,35 @@ private fun CategoryBudgetRow(
     currencySymbol: String,
     onSaveLimit: (String, Double) -> Unit
 ) {
+
+    // Controls visibility of edit dialog.
     var showEditDialog by remember { mutableStateOf(false) }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(bottom = 16.dp)
     ) {
+
+        // Displays category name.
         Text(
             text = budget.category,
             color = TextPrimary,
             fontWeight = FontWeight.SemiBold
         )
 
+        // Displays spent amount and category limit.
         Text(
             text = "${formatCurrency(budget.spent, currencySymbol)} / ${formatCurrency(budget.limit, currencySymbol)}",
             color = if (budget.isOverLimit) DangerRed else TextSecondary
         )
 
+        // Progress bar showing category spending usage.
         LinearProgressIndicator(
             progress = { budget.progress },
             modifier = Modifier.fillMaxWidth()
         )
 
+        // Displays remaining or exceeded amount.
         Text(
             text = if (budget.isOverLimit) {
                 "Over limit by ${formatCurrency(-budget.remaining, currencySymbol)}"
@@ -297,6 +335,7 @@ private fun CategoryBudgetRow(
             color = if (budget.isOverLimit) DangerRed else TextSecondary
         )
 
+        // Opens category limit edit dialog.
         OutlinedButton(
             onClick = {
                 showEditDialog = true
@@ -312,6 +351,7 @@ private fun CategoryBudgetRow(
         }
     }
 
+    // Shows dialog for editing category budget limit.
     if (showEditDialog) {
         EditCategoryBudgetDialog(
             category = budget.category,
@@ -336,6 +376,8 @@ private fun EditCategoryBudgetDialog(
     onDismiss: () -> Unit,
     onSave: (Double) -> Unit
 ) {
+
+    // Stores editable category limit input.
     var limitInput by remember(currentLimit) {
         mutableStateOf(
             if (currentLimit > 0.0) currentLimit.toString() else ""
@@ -345,6 +387,8 @@ private fun EditCategoryBudgetDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = CardDark,
+
+        // Dialog title.
         title = {
             Text(
                 text = "Edit $category Limit",
@@ -352,18 +396,25 @@ private fun EditCategoryBudgetDialog(
                 fontWeight = FontWeight.Bold
             )
         },
+
+        // Dialog content.
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+
+                // Displays current category limit.
                 Text(
                     text = "Current limit: ${formatCurrency(currentLimit, currencySymbol)}",
                     color = TextSecondary
                 )
 
+                // Input field for new limit value.
                 OutlinedTextField(
                     value = limitInput,
                     onValueChange = {
+
+                        // Allows only numbers and decimal point.
                         limitInput = it.filter { char -> char.isDigit() || char == '.' }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -375,10 +426,13 @@ private fun EditCategoryBudgetDialog(
                 )
             }
         },
+
+        // Save button.
         confirmButton = {
             TextButton(
                 onClick = {
                     val parsed = limitInput.toDoubleOrNull()
+
                     if (parsed != null && parsed >= 0.0) {
                         onSave(parsed)
                     }
@@ -390,6 +444,8 @@ private fun EditCategoryBudgetDialog(
                 )
             }
         },
+
+        // Cancel button.
         dismissButton = {
             TextButton(
                 onClick = onDismiss

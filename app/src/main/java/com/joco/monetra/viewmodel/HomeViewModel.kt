@@ -19,6 +19,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.Calendar
 
+// UI model used for recurring bills.
 data class RecurringBillUi(
     val id: Int,
     val name: String,
@@ -28,11 +29,13 @@ data class RecurringBillUi(
     val lastPaidDate: String?
 )
 
+// UI model used for selected currency settings.
 data class CurrencyUi(
     val code: String,
     val symbol: String
 )
 
+// UI model used for weekly analytics information.
 data class WeeklyAnalyticsUi(
     val weeklySpent: Double,
     val weeklyBudget: Double,
@@ -40,17 +43,21 @@ data class WeeklyAnalyticsUi(
     val message: String
 )
 
+// Returns today's date formatted as yyyy-MM-dd.
 private fun getTodayDateString(): String {
     return SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 }
 
+// Main ViewModel responsible for app business logic and UI state.
 class HomeViewModel(
     private val repository: ExpenseRepository
 ) : ViewModel() {
 
+    // Flow containing all saved expenses.
     private val expensesFlow =
         repository.getAllExpenses()
 
+    // StateFlow containing expense list.
     val expenses: StateFlow<List<ExpenseEntity>> =
         expensesFlow
             .stateIn(
@@ -59,6 +66,7 @@ class HomeViewModel(
                 initialValue = emptyList()
             )
 
+    // Converts database expenses into UI transaction models.
     val transactions: StateFlow<List<TransactionUi>> =
         expenses
             .map { expenseList ->
@@ -80,6 +88,7 @@ class HomeViewModel(
                 initialValue = emptyList()
             )
 
+    // Calculates total spent amount.
     val totalSpent: StateFlow<Double> =
         expenses
             .map { list ->
@@ -91,6 +100,7 @@ class HomeViewModel(
                 initialValue = 0.0
             )
 
+    // Calculates total transaction count.
     val transactionCount: StateFlow<Int> =
         expenses
             .map { it.size }
@@ -100,6 +110,7 @@ class HomeViewModel(
                 initialValue = 0
             )
 
+    // Finds the most used expense category.
     val topCategory: StateFlow<String> =
         expenses
             .map { expenseList ->
@@ -118,6 +129,7 @@ class HomeViewModel(
                 initialValue = "No data"
             )
 
+    // Calculates spending distribution by category.
     val categorySpending: StateFlow<List<CategorySpendingUi>> =
         expenses
             .map { expenseList ->
@@ -142,6 +154,7 @@ class HomeViewModel(
                 initialValue = emptyList()
             )
 
+    // Loads recurring bills and converts them into UI models.
     val recurringBills =
         repository.getRecurringBills()
             .map { bills ->
@@ -162,6 +175,7 @@ class HomeViewModel(
                 emptyList()
             )
 
+    // Calculates total recurring bill costs.
     val recurringBillsTotal: StateFlow<Double> =
         recurringBills
             .map { bills ->
@@ -173,6 +187,7 @@ class HomeViewModel(
                 initialValue = 0.0
             )
 
+    // Counts recurring bills paid today.
     val paidRecurringBillsCount: StateFlow<Int> =
         recurringBills
             .map { bills ->
@@ -185,6 +200,7 @@ class HomeViewModel(
                 initialValue = 0
             )
 
+    // Loads saved monthly budget.
     val monthlyBudget: StateFlow<Double> =
         repository.getBudget()
             .map { budget ->
@@ -196,6 +212,7 @@ class HomeViewModel(
                 initialValue = 0.0
             )
 
+    // Loads saved monthly income.
     val monthlyIncome: StateFlow<Double> =
         repository.getIncome()
             .map { income ->
@@ -207,6 +224,7 @@ class HomeViewModel(
                 initialValue = 5000.0
             )
 
+    // Calculates remaining monthly budget.
     val remainingBudget: StateFlow<Double> =
         monthlyBudget
             .combine(totalSpent) { budget, spent ->
@@ -218,6 +236,7 @@ class HomeViewModel(
                 initialValue = 0.0
             )
 
+    // Calculates monthly budget progress percentage.
     val budgetProgress: StateFlow<Float> =
         monthlyBudget
             .combine(totalSpent) { budget, spent ->
@@ -229,6 +248,7 @@ class HomeViewModel(
                 initialValue = 0f
             )
 
+    // Calculates weekly spending analytics.
     val weeklyAnalytics: StateFlow<WeeklyAnalyticsUi> =
         combine(
             expenses,
@@ -278,6 +298,7 @@ class HomeViewModel(
                 )
             )
 
+    // Combines category expenses with saved category limits.
     val categoryBudgets: StateFlow<List<CategoryBudgetUi>> =
         combine(
             expenses,
@@ -290,6 +311,7 @@ class HomeViewModel(
 
             val savedLimits = savedBudgets.associateBy { it.category }
 
+            // Default categories shown in budget screen.
             val defaultCategories = listOf(
                 "Food",
                 "Transport",
@@ -313,6 +335,7 @@ class HomeViewModel(
                 initialValue = emptyList()
             )
 
+    // Loads currently selected currency settings.
     val selectedCurrency: StateFlow<CurrencyUi> =
         repository.getSettings()
             .map { settings ->
@@ -330,6 +353,7 @@ class HomeViewModel(
                 )
             )
 
+    // Generates warning messages for budgets and category limits.
     val budgetAlert: StateFlow<String?> =
         combine(
             categoryBudgets,
@@ -357,6 +381,7 @@ class HomeViewModel(
                 initialValue = null
             )
 
+    // Adds a new expense.
     fun addExpense(
         title: String,
         category: String,
@@ -377,6 +402,7 @@ class HomeViewModel(
         }
     }
 
+    // Deletes a selected transaction.
     fun deleteTransaction(transaction: TransactionUi) {
         viewModelScope.launch {
             repository.deleteExpense(
@@ -392,6 +418,7 @@ class HomeViewModel(
         }
     }
 
+    // Updates an existing transaction.
     fun updateTransaction(
         id: Int,
         title: String,
@@ -414,18 +441,21 @@ class HomeViewModel(
         }
     }
 
+    // Saves monthly budget value.
     fun saveBudget(monthlyLimit: Double) {
         viewModelScope.launch {
             repository.saveBudget(monthlyLimit)
         }
     }
 
+    // Saves monthly income value.
     fun saveIncome(monthlyIncome: Double) {
         viewModelScope.launch {
             repository.saveIncome(monthlyIncome)
         }
     }
 
+    // Adds a new recurring bill.
     fun addRecurringBill(
         name: String,
         amount: Double,
@@ -442,6 +472,7 @@ class HomeViewModel(
         }
     }
 
+    // Deletes a recurring bill.
     fun deleteRecurringBill(bill: RecurringBillUi) {
         viewModelScope.launch {
             repository.deleteRecurringBill(
@@ -457,10 +488,13 @@ class HomeViewModel(
         }
     }
 
+    // Marks recurring bill as paid and creates expense entry.
     fun payRecurringBill(bill: RecurringBillUi) {
         viewModelScope.launch {
+
             val today = getTodayDateString()
 
+            // Adds recurring bill payment as expense.
             repository.insertExpense(
                 ExpenseEntity(
                     title = bill.name,
@@ -471,6 +505,7 @@ class HomeViewModel(
                 )
             )
 
+            // Updates recurring bill payment date.
             repository.updateRecurringBill(
                 com.joco.monetra.data.local.RecurringBillEntity(
                     id = bill.id,
@@ -484,12 +519,14 @@ class HomeViewModel(
         }
     }
 
+    // Removes all saved app data.
     fun resetAllData() {
         viewModelScope.launch {
             repository.resetAllData()
         }
     }
 
+    // Saves selected currency settings.
     fun saveCurrency(
         code: String,
         symbol: String
@@ -502,6 +539,7 @@ class HomeViewModel(
         }
     }
 
+    // Saves category spending limit.
     fun saveCategoryBudget(
         category: String,
         limit: Double
@@ -515,7 +553,9 @@ class HomeViewModel(
     }
 }
 
+// Checks if a date belongs to the current week.
 private fun isDateInCurrentWeek(dateText: String): Boolean {
+
     val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
 
     val expenseDate = try {
@@ -526,6 +566,7 @@ private fun isDateInCurrentWeek(dateText: String): Boolean {
 
     val now = Calendar.getInstance()
 
+    // Calculates start of current week.
     val startOfWeek = Calendar.getInstance().apply {
         firstDayOfWeek = Calendar.MONDAY
         set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
@@ -535,6 +576,7 @@ private fun isDateInCurrentWeek(dateText: String): Boolean {
         set(Calendar.MILLISECOND, 0)
     }
 
+    // Calculates end of current week.
     val endOfWeek = Calendar.getInstance().apply {
         time = startOfWeek.time
         add(Calendar.DAY_OF_WEEK, 7)
@@ -544,14 +586,19 @@ private fun isDateInCurrentWeek(dateText: String): Boolean {
             expenseDate.time < endOfWeek.timeInMillis
 }
 
+// Factory used for creating HomeViewModel with repository dependency.
 class HomeViewModelFactory(
     private val repository: ExpenseRepository
 ) : ViewModelProvider.Factory {
+
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
+
         if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
+
             @Suppress("UNCHECKED_CAST")
             return HomeViewModel(repository) as T
         }
+
         throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

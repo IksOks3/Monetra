@@ -47,19 +47,26 @@ import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.utils.shareFinancialReportCsv
 import com.joco.monetra.viewmodel.HomeViewModel
 
+// Main settings screen used for app preferences and data actions.
 @Composable
 fun SettingsScreen(
     navController: NavController,
     viewModel: HomeViewModel
 ) {
+
+    // Controls reset confirmation dialog visibility.
     var showResetDialog by remember { mutableStateOf(false) }
 
+    // Controls currency picker dialog visibility.
     var showCurrencyDialog by remember { mutableStateOf(false) }
+
+    // Collects selected currency from ViewModel.
     val selectedCurrency by viewModel.selectedCurrency.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
-    val transactions by viewModel.transactions.collectAsStateWithLifecycle()
 
+    // Collects app data used for export feature.
+    val transactions by viewModel.transactions.collectAsStateWithLifecycle()
     val recurringBills by viewModel.recurringBills.collectAsStateWithLifecycle()
     val categoryBudgets by viewModel.categoryBudgets.collectAsStateWithLifecycle()
     val monthlyBudget by viewModel.monthlyBudget.collectAsStateWithLifecycle()
@@ -67,10 +74,14 @@ fun SettingsScreen(
 
     Scaffold(
         containerColor = Midnight,
+
+        // Bottom navigation bar.
         bottomBar = {
             MonetraBottomBar(navController = navController)
         }
     ) { paddingValues ->
+
+        // Main scrollable settings content.
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -81,15 +92,20 @@ fun SettingsScreen(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+
+            // Screen title.
             Text(
                 text = "Settings",
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
             )
 
+            // Data settings section.
             SettingsSectionCard(
                 title = "Data",
                 items = listOf(
+
+                    // Export transactions option.
                     SettingsItemUi(
                         title = "Export transactions",
                         subtitle = "Download your expense history as a CSV file.",
@@ -97,6 +113,8 @@ fun SettingsScreen(
                         actionText = "Export",
                         isDanger = false,
                         onClick = {
+
+                            // Exports financial report as CSV file.
                             shareFinancialReportCsv(
                                 context = context,
                                 transactions = transactions,
@@ -107,6 +125,8 @@ fun SettingsScreen(
                             )
                         }
                     ),
+
+                    // Reset all app data option.
                     SettingsItemUi(
                         title = "Reset all data",
                         subtitle = "Remove all expenses, budgets, income and recurring bills.",
@@ -120,9 +140,12 @@ fun SettingsScreen(
                 )
             )
 
+            // Preferences settings section.
             SettingsSectionCard(
                 title = "Preferences",
                 items = listOf(
+
+                    // Currency selection option.
                     SettingsItemUi(
                         title = "Currency",
                         subtitle = "${selectedCurrency.code} (${selectedCurrency.symbol})",
@@ -133,6 +156,8 @@ fun SettingsScreen(
                             showCurrencyDialog = true
                         }
                     ),
+
+                    // Theme information option.
                     SettingsItemUi(
                         title = "Theme",
                         subtitle = "Dark mode enabled",
@@ -144,9 +169,12 @@ fun SettingsScreen(
                 )
             )
 
+            // About app section.
             SettingsSectionCard(
                 title = "About",
                 items = listOf(
+
+                    // App information item.
                     SettingsItemUi(
                         title = "Monetra",
                         subtitle = "Smart expense tracker portfolio app • Version 1.0",
@@ -160,12 +188,16 @@ fun SettingsScreen(
         }
     }
 
+    // Reset confirmation dialog.
     if (showResetDialog) {
+
         AlertDialog(
             onDismissRequest = {
                 showResetDialog = false
             },
             containerColor = CardDark,
+
+            // Dialog title.
             title = {
                 Text(
                     text = "Reset all data?",
@@ -173,31 +205,41 @@ fun SettingsScreen(
                     fontWeight = FontWeight.Bold
                 )
             },
+
+            // Dialog message.
             text = {
                 Text(
                     text = "This will permanently remove all expenses, budgets, income and recurring bills.",
                     color = TextSecondary
                 )
             },
+
+            // Confirm reset button.
             confirmButton = {
                 TextButton(
                     onClick = {
+
+                        // Clears all saved app data.
                         viewModel.resetAllData()
                         showResetDialog = false
                     }
                 ) {
+
                     Text(
                         text = "Reset",
                         color = DangerRed
                     )
                 }
             },
+
+            // Cancel dialog button.
             dismissButton = {
                 TextButton(
                     onClick = {
                         showResetDialog = false
                     }
                 ) {
+
                     Text(
                         text = "Cancel",
                         color = AccentBlue
@@ -207,22 +249,28 @@ fun SettingsScreen(
         )
     }
 
+    // Currency selection dialog.
     if (showCurrencyDialog) {
+
         CurrencyPickerDialog(
             onDismiss = {
                 showCurrencyDialog = false
             },
+
+            // Saves selected currency.
             onCurrencySelected = { code, symbol ->
                 viewModel.saveCurrency(
                     code = code,
                     symbol = symbol
                 )
+
                 showCurrencyDialog = false
             }
         )
     }
 }
 
+// UI model used for settings row data.
 private data class SettingsItemUi(
     val title: String,
     val subtitle: String,
@@ -232,6 +280,7 @@ private data class SettingsItemUi(
     val onClick: () -> Unit
 )
 
+// Enum defining available settings icons.
 private enum class SettingsIconType {
     Export,
     Delete,
@@ -240,29 +289,37 @@ private enum class SettingsIconType {
     Info
 }
 
+// Reusable card section used in settings screen.
 @Composable
 private fun SettingsSectionCard(
     title: String,
     items: List<SettingsItemUi>
 ) {
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = CardDark)
     ) {
+
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+
+            // Section title.
             Text(
                 text = title,
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
             )
 
+            // Displays all rows inside section.
             items.forEachIndexed { index, item ->
+
                 SettingsRow(item = item)
 
+                // Divider between rows.
                 if (index != items.lastIndex) {
                     HorizontalDivider(color = Midnight)
                 }
@@ -271,20 +328,26 @@ private fun SettingsSectionCard(
     }
 }
 
+// Single settings row item.
 @Composable
 private fun SettingsRow(
     item: SettingsItemUi
 ) {
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
+
+        // Left section with icon and text.
         Row(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
+            // Displays icon based on settings type.
             Icon(
                 imageVector = when (item.iconType) {
                     SettingsIconType.Export -> Icons.Outlined.FileDownload
@@ -297,9 +360,11 @@ private fun SettingsRow(
                 tint = if (item.isDanger) DangerRed else AccentBlue
             )
 
+            // Title and subtitle section.
             Column(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+
                 Text(
                     text = item.title,
                     color = TextPrimary,
@@ -313,9 +378,11 @@ private fun SettingsRow(
             }
         }
 
+        // Action button.
         TextButton(
             onClick = item.onClick
         ) {
+
             Text(
                 text = item.actionText,
                 color = if (item.isDanger) DangerRed else AccentBlue
@@ -324,11 +391,14 @@ private fun SettingsRow(
     }
 }
 
+// Dialog used for selecting app currency.
 @Composable
 private fun CurrencyPickerDialog(
     onDismiss: () -> Unit,
     onCurrencySelected: (String, String) -> Unit
 ) {
+
+    // Available currency options.
     val currencies = listOf(
         "EUR" to "€",
         "USD" to "$",
@@ -339,6 +409,8 @@ private fun CurrencyPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = CardDark,
+
+        // Dialog title.
         title = {
             Text(
                 text = "Choose currency",
@@ -346,16 +418,21 @@ private fun CurrencyPickerDialog(
                 fontWeight = FontWeight.Bold
             )
         },
+
+        // Currency selection buttons.
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+
                 currencies.forEach { (code, symbol) ->
+
                     TextButton(
                         onClick = {
                             onCurrencySelected(code, symbol)
                         }
                     ) {
+
                         Text(
                             text = "$code ($symbol)",
                             color = AccentBlue
@@ -364,9 +441,13 @@ private fun CurrencyPickerDialog(
                 }
             }
         },
+
         confirmButton = {},
+
+        // Cancel dialog button.
         dismissButton = {
             TextButton(onClick = onDismiss) {
+
                 Text(
                     text = "Cancel",
                     color = TextSecondary

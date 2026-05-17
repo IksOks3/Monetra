@@ -44,20 +44,29 @@ import com.joco.monetra.utils.formatCurrency
 import com.joco.monetra.viewmodel.HomeViewModel
 import com.joco.monetra.utils.formatDisplayDate
 
+// Screen that displays all saved transactions.
 @Composable
 fun AllTransactionsScreen(
     navController: NavController,
     viewModel: HomeViewModel
 ) {
+
+    // Collects transaction list from ViewModel.
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+
+    // Collects selected currency settings.
     val selectedCurrency by viewModel.selectedCurrency.collectAsStateWithLifecycle()
 
     Scaffold(
         containerColor = Midnight,
+
+        // Bottom navigation bar.
         bottomBar = {
             MonetraBottomBar(navController = navController)
         }
     ) { paddingValues ->
+
+        // Main scrollable transaction list.
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -67,6 +76,8 @@ fun AllTransactionsScreen(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+
+            // Screen title.
             item {
                 Text(
                     text = "All Transactions",
@@ -75,17 +86,22 @@ fun AllTransactionsScreen(
                 )
             }
 
+            // Card containing transaction list.
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = CardDark)
                 ) {
+
                     Column(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
+
+                        // Empty state if there are no transactions.
                         if (transactions.isEmpty()) {
+
                             Text(
                                 text = "No transactions yet",
                                 color = TextPrimary,
@@ -96,13 +112,18 @@ fun AllTransactionsScreen(
                                 text = "Add your first expense to start tracking your spending.",
                                 color = TextSecondary
                             )
+
                         } else {
+
+                            // Displays all saved transactions.
                             transactions.forEachIndexed { index, transaction ->
+
                                 TransactionListRow(
                                     transaction = transaction,
                                     currencySymbol = selectedCurrency.symbol
                                 )
 
+                                // Divider between transaction rows.
                                 if (index != transactions.lastIndex) {
                                     HorizontalDivider(color = Midnight)
                                 }
@@ -115,11 +136,13 @@ fun AllTransactionsScreen(
     }
 }
 
+// Single transaction row used inside all transactions screen.
 @Composable
 private fun TransactionListRow(
     transaction: TransactionUi,
     currencySymbol: String
 ) {
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -127,6 +150,7 @@ private fun TransactionListRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
 
+        // Circular icon container.
         Box(
             modifier = Modifier
                 .size(42.dp)
@@ -134,6 +158,7 @@ private fun TransactionListRow(
                 .background(Midnight),
             contentAlignment = Alignment.Center
         ) {
+
             Icon(
                 imageVector = Icons.Outlined.MoreHoriz,
                 contentDescription = transaction.title,
@@ -143,11 +168,13 @@ private fun TransactionListRow(
 
         Spacer(modifier = Modifier.width(12.dp))
 
+        // Transaction information section.
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
 
+            // Transaction title.
             Text(
                 text = transaction.title,
                 color = TextPrimary,
@@ -159,12 +186,14 @@ private fun TransactionListRow(
                 verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
 
+                // Transaction category.
                 Text(
                     text = transaction.category,
                     color = TextSecondary,
                     maxLines = 1
                 )
 
+                // Formatted transaction date.
                 Text(
                     text = formatDisplayDate(transaction.date),
                     color = TextSecondary,
@@ -175,6 +204,7 @@ private fun TransactionListRow(
 
         Spacer(modifier = Modifier.width(12.dp))
 
+        // Transaction amount.
         Text(
             text = "-${formatCurrency(transaction.amount, currencySymbol)}",
             color = if (transaction.isExpense) TextPrimary else AccentGreen,

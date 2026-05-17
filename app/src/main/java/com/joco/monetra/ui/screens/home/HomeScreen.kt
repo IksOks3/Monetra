@@ -11,9 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -67,11 +66,14 @@ import androidx.compose.ui.platform.LocalContext
 import com.joco.monetra.utils.formatCurrency
 import com.joco.monetra.utils.formatDisplayDate
 
+// Main home screen showing overview, transactions, bills, and quick actions.
 @Composable
 fun HomeScreen(
     navController: NavController,
     viewModel: HomeViewModel
 ) {
+
+    // Collects data from ViewModel.
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val totalSpent by viewModel.totalSpent.collectAsStateWithLifecycle()
@@ -82,6 +84,7 @@ fun HomeScreen(
     val paidRecurringBillsCount by viewModel.paidRecurringBillsCount.collectAsStateWithLifecycle()
     val selectedCurrency by viewModel.selectedCurrency.collectAsStateWithLifecycle()
 
+    // UI state variables used for dialogs and filters.
     var selectedTransaction by remember { mutableStateOf<TransactionUi?>(null) }
     var transactionPendingDelete by remember { mutableStateOf<TransactionUi?>(null) }
     var searchQuery by remember { mutableStateOf("") }
@@ -95,6 +98,7 @@ fun HomeScreen(
         mutableStateOf<com.joco.monetra.viewmodel.RecurringBillUi?>(null)
     }
 
+    // Available transaction filter categories.
     val categories = listOf(
         "All",
         "Food",
@@ -107,9 +111,11 @@ fun HomeScreen(
         "Other"
     )
 
+    // Calculates remaining balance after expenses.
     val monthlyIncome by viewModel.monthlyIncome.collectAsStateWithLifecycle()
     val remainingBalance = monthlyIncome - totalSpent
 
+    // Dynamic insight message shown on home screen.
     val homeInsightText = when {
         totalSpent == 0.0 ->
             "Add your first expense to start receiving smart spending insights."
@@ -130,6 +136,7 @@ fun HomeScreen(
             "You are managing your spending well this month."
     }
 
+    // Filters and sorts transactions.
     val filteredTransactions =
         transactions
             .filter { transaction ->
@@ -165,14 +172,19 @@ fun HomeScreen(
                 }
             }
 
+    // Checks if any filtering is active.
     val isFiltering = searchQuery.isNotBlank() || selectedCategory != "All"
 
     Scaffold(
         containerColor = Midnight,
+
+        // Bottom navigation bar.
         bottomBar = {
             MonetraBottomBar(navController = navController)
         }
     ) { paddingValues ->
+
+        // Main home screen content.
         HomeContent(
             paddingValues = paddingValues,
             transactions = filteredTransactions,
@@ -202,6 +214,8 @@ fun HomeScreen(
             onPayRecurringBill = { bill ->
                 viewModel.payRecurringBill(bill)
             },
+
+            // Exports financial report as CSV file.
             onExportTransactions = {
                 shareFinancialReportCsv(
                     context = context,
@@ -212,13 +226,16 @@ fun HomeScreen(
                     monthlyIncome = viewModel.monthlyIncome.value
                 )
             },
+
             onSeeAllTransactionsClick = {
                 navController.navigate(Screen.AllTransactions.route)
             },
+
             onTransactionClick = { selectedTransaction = it }
         )
     }
 
+    // Dialog showing transaction details.
     selectedTransaction?.let { transaction ->
         TransactionDetailsDialog(
             transaction = transaction,
@@ -230,6 +247,8 @@ fun HomeScreen(
                 transactionPendingDelete = transaction
                 selectedTransaction = null
             },
+
+            // Navigates to edit transaction screen.
             onEdit = {
                 selectedTransaction = null
                 navController.navigate(
@@ -239,6 +258,7 @@ fun HomeScreen(
         )
     }
 
+    // Transaction delete confirmation dialog.
     transactionPendingDelete?.let { transaction ->
         DeleteConfirmationDialog(
             title = "Delete transaction?",
@@ -253,6 +273,7 @@ fun HomeScreen(
         )
     }
 
+    // Recurring bill delete confirmation dialog.
     recurringBillPendingDelete?.let { bill ->
         DeleteConfirmationDialog(
             title = "Delete recurring bill?",
@@ -268,6 +289,7 @@ fun HomeScreen(
     }
 }
 
+// Main scrollable content used inside the Home screen.
 @Composable
 private fun HomeContent(
     paddingValues: PaddingValues,
@@ -296,6 +318,8 @@ private fun HomeContent(
     onSeeAllTransactionsClick: () -> Unit,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
+
+    // Main scrollable list for all home screen sections.
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -305,10 +329,13 @@ private fun HomeContent(
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
+
+        // Header section.
         item {
             HomeHeader()
         }
 
+        // Balance overview card.
         item {
             BalanceCard(
                 monthlyIncome = monthlyIncome,
@@ -318,6 +345,7 @@ private fun HomeContent(
             )
         }
 
+        // Monthly income settings card.
         item {
             IncomeSettingCard(
                 monthlyIncome = monthlyIncome,
@@ -326,6 +354,7 @@ private fun HomeContent(
             )
         }
 
+        // Upcoming recurring bills section.
         item {
             UpcomingBillsCard(
                 bills = recurringBills,
@@ -338,6 +367,7 @@ private fun HomeContent(
             )
         }
 
+        // Quick action buttons section.
         item {
             QuickActionsSection(
                 onAddExpenseClick = {
@@ -355,12 +385,14 @@ private fun HomeContent(
             )
         }
 
+        // Smart insight card.
         item {
             InsightCard(
                 insightText = homeInsightText
             )
         }
 
+        // Transaction search field.
         item {
             SearchSection(
                 query = searchQuery,
@@ -368,6 +400,7 @@ private fun HomeContent(
             )
         }
 
+        // Category filter chips.
         item {
             CategoryFilterChips(
                 categories = categories,
@@ -376,6 +409,7 @@ private fun HomeContent(
             )
         }
 
+        // Transaction sorting options.
         item {
             SortSection(
                 selectedSort = selectedSort,
@@ -383,12 +417,14 @@ private fun HomeContent(
             )
         }
 
+        // CSV export section.
         item {
             ExportTransactionsCard(
                 onExportTransactions = onExportTransactions
             )
         }
 
+        // Recent transactions section.
         item {
             RecentTransactionsSection(
                 transactions = transactions,
@@ -401,6 +437,7 @@ private fun HomeContent(
     }
 }
 
+// Top section of the home screen with welcome message.
 @Composable
 private fun HomeHeader() {
     Row(
@@ -408,11 +445,14 @@ private fun HomeHeader() {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
+
+        // Welcome text section.
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = "Welcome back, Joco",
                 color = TextSecondary
             )
+
             Text(
                 text = "Your financial overview",
                 color = TextPrimary,
@@ -420,6 +460,7 @@ private fun HomeHeader() {
             )
         }
 
+        // User avatar circle.
         Box(
             modifier = Modifier
                 .size(46.dp)
@@ -436,6 +477,7 @@ private fun HomeHeader() {
     }
 }
 
+// Card showing income, expenses, and remaining balance.
 @Composable
 private fun BalanceCard(
     monthlyIncome: Double,
@@ -443,11 +485,14 @@ private fun BalanceCard(
     remainingBalance: Double,
     currencySymbol: String
 ) {
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = CardDark)
     ) {
+
+        // Gradient background container.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -458,26 +503,33 @@ private fun BalanceCard(
                 )
                 .padding(24.dp)
         ) {
+
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+
+                // Card title.
                 Text(
                     text = "Available Balance",
                     color = TextPrimary
                 )
 
+                // Remaining balance amount.
                 Text(
                     text = formatCurrency(remainingBalance, currencySymbol),
                     color = TextPrimary,
                     fontWeight = FontWeight.ExtraBold
                 )
 
+                // Income and expense information row.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
+
                     BalanceInfoBlock(
                         label = "Income",
                         value = formatCurrency(monthlyIncome, currencySymbol)
                     )
+
                     BalanceInfoBlock(
                         label = "Expenses",
                         value = formatCurrency(totalSpent, currencySymbol)
@@ -488,16 +540,22 @@ private fun BalanceCard(
     }
 }
 
+// Small reusable block for balance information.
 @Composable
 private fun BalanceInfoBlock(
     label: String,
     value: String
 ) {
+
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+
+        // Label text.
         Text(
             text = label,
             color = TextPrimary
         )
+
+        // Value text.
         Text(
             text = value,
             color = TextPrimary,
@@ -506,6 +564,7 @@ private fun BalanceInfoBlock(
     }
 }
 
+// Section containing quick action cards.
 @Composable
 private fun QuickActionsSection(
     onAddExpenseClick: () -> Unit,
@@ -513,17 +572,23 @@ private fun QuickActionsSection(
     onReportsClick: () -> Unit,
     onRecurringBillsClick: () -> Unit
 ) {
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
+        // Section title.
         Text(
             text = "Quick Actions",
             color = TextPrimary,
             fontWeight = FontWeight.Bold
         )
 
+        // First row of action cards.
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
+            // Add expense action card.
             ActionCard(
                 modifier = Modifier.weight(1f),
                 title = "Add Expense",
@@ -538,6 +603,7 @@ private fun QuickActionsSection(
                 onClick = onAddExpenseClick
             )
 
+            // Budget action card.
             ActionCard(
                 modifier = Modifier.weight(1f),
                 title = "Budgets",
@@ -553,10 +619,13 @@ private fun QuickActionsSection(
             )
         }
 
+        // Second row of action cards.
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
+            // Reports action card.
             ActionCard(
                 modifier = Modifier.weight(1f),
                 title = "Reports",
@@ -571,6 +640,7 @@ private fun QuickActionsSection(
                 onClick = onReportsClick
             )
 
+            // Recurring bills action card.
             ActionCard(
                 modifier = Modifier.weight(1f),
                 title = "Recurring Bills",
@@ -588,6 +658,7 @@ private fun QuickActionsSection(
     }
 }
 
+// Reusable action card used in quick actions section.
 @Composable
 private fun ActionCard(
     modifier: Modifier = Modifier,
@@ -596,18 +667,22 @@ private fun ActionCard(
     icon: @Composable () -> Unit,
     onClick: () -> Unit
 ) {
+
     Card(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = CardDark)
     ) {
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
+            // Circular icon container.
             Box(
                 modifier = Modifier
                     .size(42.dp)
@@ -618,12 +693,15 @@ private fun ActionCard(
                 icon()
             }
 
+            // Card title and subtitle section.
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+
                 Text(
                     text = title,
                     color = TextPrimary,
                     fontWeight = FontWeight.SemiBold
                 )
+
                 Text(
                     text = subtitle,
                     color = TextSecondary
@@ -633,25 +711,31 @@ private fun ActionCard(
     }
 }
 
+// Card displaying smart financial insight message.
 @Composable
 private fun InsightCard(
     insightText: String
 ) {
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = CardDark)
     ) {
+
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+
+            // Insight title.
             Text(
                 text = "Smart Insight",
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
             )
 
+            // Dynamic insight text.
             Text(
                 text = insightText,
                 color = TextSecondary
@@ -660,11 +744,13 @@ private fun InsightCard(
     }
 }
 
+// Search field used for filtering transactions.
 @Composable
 private fun SearchSection(
     query: String,
     onQueryChange: (String) -> Unit
 ) {
+
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
@@ -677,16 +763,20 @@ private fun SearchSection(
     )
 }
 
+// Horizontal list of category filter chips.
 @Composable
 private fun CategoryFilterChips(
     categories: List<String>,
     selectedCategory: String,
     onCategorySelected: (String) -> Unit
 ) {
+
     Row(
         modifier = Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+
+        // Creates filter chip for each category.
         categories.forEach { category ->
             FilterChip(
                 selected = category == selectedCategory,
@@ -701,6 +791,7 @@ private fun CategoryFilterChips(
     }
 }
 
+// Section showing recent transactions list.
 @Composable
 private fun RecentTransactionsSection(
     transactions: List<TransactionUi>,
@@ -709,39 +800,51 @@ private fun RecentTransactionsSection(
     onSeeAllClick: () -> Unit,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = CardDark)
     ) {
+
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+
+            // Section header row.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
                 Text(
                     text = "Recent Transactions",
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
                 )
 
+                // Button for opening all transactions screen.
                 TextButton(onClick = onSeeAllClick) {
                     Text(text = "See all")
                 }
             }
 
+            // Shows different empty states if no transactions exist.
             if (transactions.isEmpty()) {
+
                 if (isFiltering) {
                     EmptySearchState()
                 } else {
                     EmptyTransactionsState()
                 }
+
             } else {
+
+                // Displays transaction list.
                 transactions.forEachIndexed { index, transaction ->
+
                     TransactionRow(
                         transaction = transaction,
                         currencySymbol = currencySymbol,
@@ -750,6 +853,7 @@ private fun RecentTransactionsSection(
                         }
                     )
 
+                    // Divider between transaction rows.
                     if (index != transactions.lastIndex) {
                         HorizontalDivider(color = Midnight)
                     }
@@ -759,12 +863,14 @@ private fun RecentTransactionsSection(
     }
 }
 
+// Single transaction row item.
 @Composable
 private fun TransactionRow(
     transaction: TransactionUi,
     currencySymbol: String,
     onClick: () -> Unit
 ) {
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -772,6 +878,8 @@ private fun TransactionRow(
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+
+        // Transaction icon container.
         Box(
             modifier = Modifier
                 .size(42.dp)
@@ -779,6 +887,7 @@ private fun TransactionRow(
                 .background(Midnight),
             contentAlignment = Alignment.Center
         ) {
+
             Icon(
                 imageVector = Icons.Outlined.MoreHoriz,
                 contentDescription = transaction.title,
@@ -788,10 +897,13 @@ private fun TransactionRow(
 
         Spacer(modifier = Modifier.width(12.dp))
 
+        // Transaction information section.
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
+
+            // Transaction title.
             Text(
                 text = transaction.title,
                 color = TextPrimary,
@@ -803,12 +915,14 @@ private fun TransactionRow(
                 verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
 
+                // Transaction category.
                 Text(
                     text = transaction.category,
                     color = TextSecondary,
                     maxLines = 1
                 )
 
+                // Formatted transaction date.
                 Text(
                     text = formatDisplayDate(transaction.date),
                     color = TextSecondary,
@@ -819,6 +933,7 @@ private fun TransactionRow(
 
         Spacer(modifier = Modifier.width(12.dp))
 
+        // Transaction amount.
         Text(
             text = "-${formatCurrency(transaction.amount, currencySymbol)}",
             color = if (transaction.isExpense) TextPrimary else AccentGreen,
@@ -828,6 +943,7 @@ private fun TransactionRow(
     }
 }
 
+// Dialog showing detailed transaction information.
 @Composable
 private fun TransactionDetailsDialog(
     transaction: TransactionUi,
@@ -836,9 +952,12 @@ private fun TransactionDetailsDialog(
     onDelete: () -> Unit,
     onEdit: () -> Unit
 ) {
+
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = CardDark,
+
+        // Dialog title.
         title = {
             Text(
                 text = transaction.title,
@@ -846,28 +965,36 @@ private fun TransactionDetailsDialog(
                 fontWeight = FontWeight.Bold
             )
         },
+
+        // Dialog content with transaction details.
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+
                 Text(
                     text = "Amount: -${formatCurrency(transaction.amount, currencySymbol)}",
                     color = TextPrimary
                 )
+
                 Text(
                     text = "Category: ${transaction.category}",
                     color = TextSecondary
                 )
+
                 Text(
                     text = "Date: ${formatDisplayDate(transaction.date)}",
                     color = TextSecondary
                 )
+
                 Text(
                     text = "Notes: ${transaction.notes.ifBlank { "No notes" }}",
                     color = TextSecondary
                 )
             }
         },
+
+        // Delete button.
         confirmButton = {
             TextButton(onClick = onDelete) {
                 Text(
@@ -876,8 +1003,11 @@ private fun TransactionDetailsDialog(
                 )
             }
         },
+
+        // Edit and close buttons.
         dismissButton = {
             Row {
+
                 TextButton(onClick = onEdit) {
                     Text(
                         text = "Edit",
@@ -896,14 +1026,17 @@ private fun TransactionDetailsDialog(
     )
 }
 
+// Empty state shown when there are no transactions.
 @Composable
 private fun EmptyTransactionsState() {
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+
         Text(
             text = "No transactions yet",
             color = TextPrimary,
@@ -917,14 +1050,17 @@ private fun EmptyTransactionsState() {
     }
 }
 
+// Empty state shown when no transactions match the search filters.
 @Composable
 private fun EmptySearchState() {
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+
         Text(
             text = "No matching transactions",
             color = TextPrimary,
@@ -938,12 +1074,14 @@ private fun EmptySearchState() {
     }
 }
 
+// Section used for sorting transactions.
 @Composable
 private fun SortSection(
     selectedSort: String,
     onSortSelected: (String) -> Unit
 ) {
 
+    // Available sorting options.
     val sortOptions = listOf(
         "Newest",
         "Highest Amount",
@@ -954,12 +1092,14 @@ private fun SortSection(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
 
+        // Section title.
         Text(
             text = "Sort By",
             color = TextPrimary,
             fontWeight = FontWeight.SemiBold
         )
 
+        // Horizontal scrollable sorting chips.
         Row(
             modifier = Modifier.horizontalScroll(
                 rememberScrollState()
@@ -967,6 +1107,7 @@ private fun SortSection(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
+            // Creates filter chip for each sorting option.
             sortOptions.forEach { option ->
 
                 FilterChip(
@@ -983,12 +1124,15 @@ private fun SortSection(
     }
 }
 
+// Card used for setting monthly income.
 @Composable
 private fun IncomeSettingCard(
     monthlyIncome: Double,
     currencySymbol: String,
     onSaveIncome: (Double) -> Unit
 ) {
+
+    // State variable for income input field.
     var incomeInput by remember { mutableStateOf("") }
 
     Card(
@@ -996,24 +1140,31 @@ private fun IncomeSettingCard(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = CardDark)
     ) {
+
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
+            // Card title.
             Text(
                 text = "Monthly Income",
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
             )
 
+            // Displays current monthly income.
             Text(
                 text = "Current: ${formatCurrency(monthlyIncome, currencySymbol)}",
                 color = TextSecondary
             )
 
+            // Monthly income input field.
             OutlinedTextField(
                 value = incomeInput,
                 onValueChange = {
+
+                    // Allows only digits and decimal point.
                     incomeInput = it.filter { char -> char.isDigit() || char == '.' }
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -1024,6 +1175,7 @@ private fun IncomeSettingCard(
                 shape = RoundedCornerShape(16.dp)
             )
 
+            // Saves entered monthly income.
             Button(
                 onClick = {
                     val parsedIncome = incomeInput.toDoubleOrNull()
@@ -1038,6 +1190,7 @@ private fun IncomeSettingCard(
                 colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
                 contentPadding = PaddingValues(vertical = 14.dp)
             ) {
+
                 Text(
                     text = "Save Income",
                     color = TextPrimary
@@ -1047,6 +1200,7 @@ private fun IncomeSettingCard(
     }
 }
 
+// Card displaying all recurring bills.
 @Composable
 private fun UpcomingBillsCard(
     bills: List<com.joco.monetra.viewmodel.RecurringBillUi>,
@@ -1057,31 +1211,38 @@ private fun UpcomingBillsCard(
     onDeleteBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
     onPayBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit
 ){
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = CardDark)
     ) {
+
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+
+            // Header row for recurring bills section.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
                 Text(
                     text = "Upcoming Bills",
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
                 )
 
+                // Navigates to add recurring bill screen.
                 TextButton(
                     onClick = {
                         navController.navigate(Screen.AddRecurringBill.route)
                     }
                 ) {
+
                     Text(
                         text = "Add",
                         color = AccentBlue
@@ -1089,18 +1250,26 @@ private fun UpcomingBillsCard(
                 }
             }
 
+            // Displays recurring bills summary.
             Text(
                 text = "${bills.size} bills • ${formatCurrency(recurringBillsTotal, currencySymbol)} fixed costs • $paidRecurringBillsCount paid",
                 color = TextSecondary
             )
 
+            // Empty state if there are no recurring bills.
             if (bills.isEmpty()) {
+
                 Text(
                     text = "No recurring bills yet.",
                     color = TextSecondary
                 )
+
             } else {
+
+                // Displays all recurring bills.
                 bills.forEachIndexed { index, bill ->
+
+                    // Checks if bill was already paid today.
                     val isPaidToday = bill.lastPaidDate == "Today"
 
                     Row(
@@ -1108,9 +1277,12 @@ private fun UpcomingBillsCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+
+                        // Bill information section.
                         Column(
                             modifier = Modifier.weight(1f)
                         ) {
+
                             Text(
                                 text = bill.name,
                                 color = TextPrimary,
@@ -1122,6 +1294,7 @@ private fun UpcomingBillsCard(
                                 color = TextSecondary
                             )
 
+                            // Displays last paid date.
                             Text(
                                 text = bill.lastPaidDate?.let {
                                     "Last paid: ${formatDisplayDate(it)}"
@@ -1130,6 +1303,7 @@ private fun UpcomingBillsCard(
                             )
                         }
 
+                        // Bill amount.
                         Text(
                             text = formatCurrency(bill.amount, currencySymbol),
                             color = TextPrimary,
@@ -1138,23 +1312,27 @@ private fun UpcomingBillsCard(
 
                         Spacer(modifier = Modifier.width(8.dp))
 
+                        // Delete recurring bill button.
                         TextButton(
                             onClick = {
                                 onDeleteBill(bill)
                             }
                         ) {
+
                             Text(
                                 text = "Delete",
                                 color = DangerRed
                             )
                         }
 
+                        // Pay recurring bill button.
                         TextButton(
                             enabled = !isPaidToday,
                             onClick = {
                                 onPayBill(bill)
                             }
                         ) {
+
                             Text(
                                 text = if (isPaidToday) "Paid" else "Pay",
                                 color = if (isPaidToday) TextSecondary else AccentBlue
@@ -1162,6 +1340,7 @@ private fun UpcomingBillsCard(
                         }
                     }
 
+                    // Divider between recurring bill rows.
                     if (index != bills.lastIndex) {
                         HorizontalDivider(color = Midnight)
                     }
@@ -1171,6 +1350,7 @@ private fun UpcomingBillsCard(
     }
 }
 
+// Reusable delete confirmation dialog.
 @Composable
 private fun DeleteConfirmationDialog(
     title: String,
@@ -1178,9 +1358,12 @@ private fun DeleteConfirmationDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = CardDark,
+
+        // Dialog title.
         title = {
             Text(
                 text = title,
@@ -1188,22 +1371,30 @@ private fun DeleteConfirmationDialog(
                 fontWeight = FontWeight.Bold
             )
         },
+
+        // Dialog message text.
         text = {
             Text(
                 text = message,
                 color = TextSecondary
             )
         },
+
+        // Delete confirmation button.
         confirmButton = {
             TextButton(onClick = onConfirm) {
+
                 Text(
                     text = "Delete",
                     color = DangerRed
                 )
             }
         },
+
+        // Cancel dialog button.
         dismissButton = {
             TextButton(onClick = onDismiss) {
+
                 Text(
                     text = "Cancel",
                     color = AccentBlue
@@ -1213,33 +1404,41 @@ private fun DeleteConfirmationDialog(
     )
 }
 
+// Card used for exporting transaction data.
 @Composable
 private fun ExportTransactionsCard(
     onExportTransactions: () -> Unit
 ) {
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = CardDark)
     ) {
+
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
+            // Card title.
             Text(
                 text = "Export Data",
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
             )
 
+            // Card description.
             Text(
                 text = "Export your transactions as a CSV file.",
                 color = TextSecondary
             )
 
+            // Export transactions button.
             TextButton(
                 onClick = onExportTransactions
             ) {
+
                 Text(
                     text = "Export Transactions",
                     color = AccentBlue

@@ -21,11 +21,15 @@ import com.joco.monetra.ui.theme.AccentBlue
 import com.joco.monetra.ui.theme.DeepNavy
 import com.joco.monetra.ui.theme.TextSecondary
 
+// Bottom navigation bar used for switching between main app screens.
 @Composable
 fun MonetraBottomBar(navController: NavController) {
+
+    // Gets the currently opened navigation route.
     val backStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry.value?.destination?.route
 
+    // List of bottom navigation items with route, label, and icon.
     val items = listOf(
         Triple(Screen.Home.route, "Home", Icons.Outlined.Home),
         Triple(Screen.Analytics.route, "Analytics", Icons.Outlined.Analytics),
@@ -39,9 +43,13 @@ fun MonetraBottomBar(navController: NavController) {
             .navigationBarsPadding(),
         containerColor = DeepNavy
     ) {
+
+        // Creates navigation items for each screen.
         items.forEach { (route, label, icon) ->
             NavigationBarItem(
                 selected = currentRoute == route,
+
+                // Navigates to selected screen while keeping navigation state.
                 onClick = {
                     if (currentRoute != route) {
                         navController.navigate(route) {
@@ -53,15 +61,21 @@ fun MonetraBottomBar(navController: NavController) {
                         }
                     }
                 },
+
+                // Displays item icon.
                 icon = {
                     Icon(
                         imageVector = icon,
                         contentDescription = label
                     )
                 },
+
+                // Displays item label text.
                 label = {
                     Text(text = label)
                 },
+
+                // Defines selected and unselected item colors.
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = AccentBlue,
                     selectedTextColor = AccentBlue,

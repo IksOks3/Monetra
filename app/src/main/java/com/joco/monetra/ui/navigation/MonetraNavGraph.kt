@@ -20,11 +20,17 @@ import com.joco.monetra.ui.screens.transactions.AllTransactionsScreen
 import com.joco.monetra.viewmodel.HomeViewModel
 import com.joco.monetra.viewmodel.HomeViewModelFactory
 
+// Main navigation graph that connects all screens in the app.
 @Composable
 fun MonetraNavGraph() {
+
+    // Creates and remembers the navigation controller.
     val navController = rememberNavController()
+
+    // Gets the application instance to access the shared repository.
     val context = LocalContext.current.applicationContext as MonetraApp
 
+    // Creates one shared ViewModel used across all main screens.
     val homeViewModel: HomeViewModel = viewModel(
         factory = HomeViewModelFactory(context.repository)
     )
@@ -33,6 +39,8 @@ fun MonetraNavGraph() {
         navController = navController,
         startDestination = Screen.Home.route
     ) {
+
+        // Home screen route.
         composable(Screen.Home.route) {
             HomeScreen(
                 navController = navController,
@@ -40,6 +48,7 @@ fun MonetraNavGraph() {
             )
         }
 
+        // Analytics screen route.
         composable(Screen.Analytics.route) {
             AnalyticsScreen(
                 navController = navController,
@@ -47,6 +56,7 @@ fun MonetraNavGraph() {
             )
         }
 
+        // Budget screen route.
         composable(Screen.Budget.route) {
             BudgetScreen(
                 navController = navController,
@@ -54,6 +64,7 @@ fun MonetraNavGraph() {
             )
         }
 
+        // Settings screen route.
         composable(Screen.Settings.route) {
             SettingsScreen(
                 navController = navController,
@@ -61,6 +72,7 @@ fun MonetraNavGraph() {
             )
         }
 
+        // Screen used for adding a new expense.
         composable(Screen.AddExpense.route) {
             AddExpenseScreen(
                 navController = navController,
@@ -68,6 +80,7 @@ fun MonetraNavGraph() {
             )
         }
 
+        // Screen used for adding a new recurring bill.
         composable(Screen.AddRecurringBill.route) {
             AddRecurringBillScreen(
                 navController = navController,
@@ -75,6 +88,7 @@ fun MonetraNavGraph() {
             )
         }
 
+        // Screen that shows all saved transactions.
         composable(Screen.AllTransactions.route) {
             AllTransactionsScreen(
                 navController = navController,
@@ -82,6 +96,7 @@ fun MonetraNavGraph() {
             )
         }
 
+        // Edit transaction route with transaction ID argument.
         composable(
             route = Screen.EditTransaction.route,
             arguments = listOf(
@@ -90,6 +105,8 @@ fun MonetraNavGraph() {
                 }
             )
         ) { backStackEntry ->
+
+            // Reads transaction ID from navigation arguments.
             val transactionId =
                 backStackEntry.arguments?.getInt("transactionId") ?: return@composable
 

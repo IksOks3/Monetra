@@ -19,17 +19,20 @@ import androidx.navigation.NavController
 import com.joco.monetra.ui.theme.*
 import com.joco.monetra.viewmodel.HomeViewModel
 
+// Screen used for adding a new recurring bill.
 @Composable
 fun AddRecurringBillScreen(
     navController: NavController,
     viewModel: HomeViewModel
 ) {
 
+    // State variables used for recurring bill form inputs.
     var name by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var dueDay by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Bills") }
 
+    // Available categories for recurring bills.
     val categories =
         listOf(
             "Bills",
@@ -42,6 +45,7 @@ fun AddRecurringBillScreen(
         containerColor = Midnight
     ) { padding ->
 
+        // Main screen layout.
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -52,12 +56,14 @@ fun AddRecurringBillScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
 
+            // Screen title.
             Text(
                 text = "Add Recurring Bill",
                 color = TextPrimary,
                 style = MaterialTheme.typography.headlineSmall
             )
 
+            // Input field for bill name.
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
@@ -65,9 +71,12 @@ fun AddRecurringBillScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Input field for bill amount.
             OutlinedTextField(
                 value = amount,
                 onValueChange = {
+
+                    // Allows only digits and decimal point.
                     amount = it.filter { c ->
                         c.isDigit() || c == '.'
                     }
@@ -79,9 +88,12 @@ fun AddRecurringBillScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Input field for monthly due day.
             OutlinedTextField(
                 value = dueDay,
                 onValueChange = {
+
+                    // Allows only number input.
                     dueDay = it.filter { c ->
                         c.isDigit()
                     }
@@ -93,6 +105,7 @@ fun AddRecurringBillScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Category chips used for selecting bill category.
             categories.forEach {
                 FilterChip(
                     selected = category == it,
@@ -105,6 +118,7 @@ fun AddRecurringBillScreen(
                 )
             }
 
+            // Saves the recurring bill if input values are valid.
             Button(
                 onClick = {
 
@@ -127,6 +141,7 @@ fun AddRecurringBillScreen(
                             category = category
                         )
 
+                        // Returns to previous screen after saving.
                         navController.popBackStack()
                     }
                 },

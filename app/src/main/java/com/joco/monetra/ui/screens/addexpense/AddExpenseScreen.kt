@@ -51,6 +51,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// List of available expense categories shown in dropdown menu.
 private val expenseCategories = listOf(
     "Food",
     "Transport",
@@ -62,6 +63,7 @@ private val expenseCategories = listOf(
     "Other"
 )
 
+// Returns today's date formatted as yyyy-MM-dd.
 private fun getTodayDateString(): String {
     return SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 }
@@ -72,21 +74,27 @@ fun AddExpenseScreen(
     navController: NavController,
     viewModel: HomeViewModel
 ) {
+
+    // State variables used for expense form inputs.
     var title by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
 
+    // Validation checks for form fields.
     val titleError = title.isBlank()
     val amountValue = amount.toDoubleOrNull()
     val amountError = amount.isBlank() || amountValue == null || amountValue <= 0.0
     val categoryError = category.isBlank()
 
+    // Checks if the entire form is valid.
     val isFormValid = !titleError && !amountError && !categoryError
 
     Scaffold(
         containerColor = Midnight,
+
+        // Top app bar with screen title and back button.
         topBar = {
             TopAppBar(
                 title = {
@@ -111,14 +119,19 @@ fun AddExpenseScreen(
             )
         }
     ) { paddingValues ->
+
+        // Main content of the add expense screen.
         AddExpenseContent(
             paddingValues = paddingValues,
             title = title,
             onTitleChange = { title = it },
             amount = amount,
+
+            // Allows only digits and decimal point for amount input.
             onAmountChange = { input ->
                 amount = input.filter { it.isDigit() || it == '.' }
             },
+
             category = category,
             onCategoryChange = { category = it },
             date = date,
@@ -129,6 +142,8 @@ fun AddExpenseScreen(
             amountError = amountError,
             categoryError = categoryError,
             isFormValid = isFormValid,
+
+            // Saves expense if all fields are valid.
             onSaveClick = {
                 val parsedAmount = amount.toDoubleOrNull()
 
@@ -145,6 +160,8 @@ fun AddExpenseScreen(
                         date = if (date.isBlank()) getTodayDateString() else date,
                         notes = notes
                     )
+
+                    // Returns to previous screen after saving.
                     navController.popBackStack()
                 }
             }
@@ -171,6 +188,8 @@ private fun AddExpenseContent(
     isFormValid: Boolean,
     onSaveClick: () -> Unit
 ) {
+
+    // Main vertical layout for expense form.
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -181,6 +200,8 @@ private fun AddExpenseContent(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
+
+        // Card container for expense input fields.
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
@@ -192,17 +213,21 @@ private fun AddExpenseContent(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+
+                // Section title.
                 Text(
                     text = "Expense Details",
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
                 )
 
+                // Section description text.
                 Text(
                     text = "Fill in the fields below to track a new expense.",
                     color = TextSecondary
                 )
 
+                // Expense title input field.
                 MonetraTextField(
                     value = title,
                     onValueChange = onTitleChange,
@@ -211,6 +236,7 @@ private fun AddExpenseContent(
                     errorMessage = "Title is required"
                 )
 
+                // Expense amount input field.
                 MonetraTextField(
                     value = amount,
                     onValueChange = onAmountChange,
@@ -220,6 +246,7 @@ private fun AddExpenseContent(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
 
+                // Category selection dropdown field.
                 CategoryDropdownField(
                     selectedCategory = category,
                     onCategorySelected = onCategoryChange,
@@ -227,6 +254,7 @@ private fun AddExpenseContent(
                     errorMessage = "Category is required"
                 )
 
+                // Optional date input field.
                 MonetraTextField(
                     value = date,
                     onValueChange = onDateChange,
@@ -235,6 +263,7 @@ private fun AddExpenseContent(
                     errorMessage = null
                 )
 
+                // Optional notes input field.
                 MonetraTextField(
                     value = notes,
                     onValueChange = onNotesChange,
@@ -245,6 +274,7 @@ private fun AddExpenseContent(
             }
         }
 
+        // Button used for saving the expense.
         Button(
             onClick = onSaveClick,
             enabled = isFormValid,
@@ -273,7 +303,10 @@ private fun MonetraTextField(
     errorMessage: String?,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default
 ) {
+
+    // Reusable text field component with validation support.
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -282,11 +315,15 @@ private fun MonetraTextField(
                 Text(text = label)
             },
             shape = RoundedCornerShape(16.dp),
+
+            // Notes field allows multiple lines.
             singleLine = label != "Notes",
+
             isError = isError,
             keyboardOptions = keyboardOptions
         )
 
+        // Displays validation error message.
         if (isError && errorMessage != null) {
             Text(
                 text = errorMessage,
@@ -303,12 +340,15 @@ private fun CategoryDropdownField(
     isError: Boolean,
     errorMessage: String?
 ) {
+
+    // Controls dropdown expanded state.
     var expanded by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
 
         Box(modifier = Modifier.fillMaxWidth()) {
 
+            // Read-only text field used for category selection.
             OutlinedTextField(
                 value = selectedCategory,
                 onValueChange = {},
@@ -327,6 +367,7 @@ private fun CategoryDropdownField(
                 }
             )
 
+            // Transparent clickable layer used to open dropdown menu.
             Box(
                 modifier = Modifier
                     .matchParentSize()
@@ -334,6 +375,7 @@ private fun CategoryDropdownField(
             )
         }
 
+        // Dropdown menu with expense categories.
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
@@ -341,6 +383,8 @@ private fun CategoryDropdownField(
             expenseCategories.forEach { category ->
                 DropdownMenuItem(
                     text = { Text(text = category) },
+
+                    // Selects category and closes menu.
                     onClick = {
                         onCategorySelected(category)
                         expanded = false
@@ -349,6 +393,7 @@ private fun CategoryDropdownField(
             }
         }
 
+        // Displays validation error message.
         if (isError && errorMessage != null) {
             Text(
                 text = errorMessage,
