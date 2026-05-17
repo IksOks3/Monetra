@@ -8,15 +8,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,8 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import com.joco.monetra.ui.components.MonetraBottomBar
 import com.joco.monetra.ui.theme.AccentBlue
 import com.joco.monetra.ui.theme.CardDark
@@ -34,10 +39,8 @@ import com.joco.monetra.ui.theme.DangerRed
 import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
-import com.joco.monetra.viewmodel.HomeViewModel
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import com.joco.monetra.utils.formatCurrency
+import com.joco.monetra.viewmodel.HomeViewModel
 
 @Composable
 fun BudgetScreen(
@@ -102,7 +105,6 @@ fun BudgetScreen(
             }
 
             budgetAlert?.let { alert ->
-
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
@@ -110,12 +112,10 @@ fun BudgetScreen(
                         containerColor = DangerRed.copy(alpha = 0.18f)
                     )
                 ) {
-
                     Column(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-
                         Text(
                             text = "Budget Alert",
                             color = DangerRed,
@@ -145,7 +145,11 @@ fun BudgetScreen(
                     )
 
                     Text(
-                        text = if (monthlyBudget == 0.0) "Not set" else formatCurrency(monthlyBudget, currencySymbol),
+                        text = if (monthlyBudget == 0.0) {
+                            "Not set"
+                        } else {
+                            formatCurrency(monthlyBudget, currencySymbol)
+                        },
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
@@ -205,7 +209,6 @@ fun BudgetScreen(
                     )
 
                     if (monthlyBudget > 0) {
-
                         Text(
                             text = "Remaining: ${formatCurrency(remainingBudget, currencySymbol)}",
                             color = if (remainingBudget < 0) DangerRed else TextSecondary
@@ -263,7 +266,7 @@ private fun CategoryBudgetRow(
     currencySymbol: String,
     onSaveLimit: (String, Double) -> Unit
 ) {
-    var limitInput by remember { mutableStateOf("") }
+    var showEditDialog by remember { mutableStateOf(false) }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -294,36 +297,108 @@ private fun CategoryBudgetRow(
             color = if (budget.isOverLimit) DangerRed else TextSecondary
         )
 
-        OutlinedTextField(
-            value = limitInput,
-            onValueChange = {
-                limitInput = it.filter { char -> char.isDigit() || char == '.' }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text("Set ${budget.category} limit")
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(16.dp)
-        )
-
-        Button(
+        OutlinedButton(
             onClick = {
-                val parsed = limitInput.toDoubleOrNull()
-                if (parsed != null && parsed >= 0.0) {
-                    onSaveLimit(budget.category, parsed)
-                    limitInput = ""
-                }
+                showEditDialog = true
             },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
             contentPadding = PaddingValues(vertical = 12.dp)
         ) {
             Text(
-                text = "Save ${budget.category} Limit",
+                text = "Edit limit",
                 color = TextPrimary
             )
         }
     }
+
+    if (showEditDialog) {
+        EditCategoryBudgetDialog(
+            category = budget.category,
+            currentLimit = budget.limit,
+            currencySymbol = currencySymbol,
+            onDismiss = {
+                showEditDialog = false
+            },
+            onSave = { newLimit ->
+                onSaveLimit(budget.category, newLimit)
+                showEditDialog = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun EditCategoryBudgetDialog(
+    category: String,
+    currentLimit: Double,
+    currencySymbol: String,
+    onDismiss: () -> Unit,
+    onSave: (Double) -> Unit
+) {
+    var limitInput by remember(currentLimit) {
+        mutableStateOf(
+            if (currentLimit > 0.0) currentLimit.toString() else ""
+        )
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = CardDark,
+        title = {
+            Text(
+                text = "Edit $category Limit",
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "Current limit: ${formatCurrency(currentLimit, currencySymbol)}",
+                    color = TextSecondary
+                )
+
+                OutlinedTextField(
+                    value = limitInput,
+                    onValueChange = {
+                        limitInput = it.filter { char -> char.isDigit() || char == '.' }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = {
+                        Text("New limit")
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp)
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val parsed = limitInput.toDoubleOrNull()
+                    if (parsed != null && parsed >= 0.0) {
+                        onSave(parsed)
+                    }
+                }
+            ) {
+                Text(
+                    text = "Save",
+                    color = AccentBlue
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss
+            ) {
+                Text(
+                    text = "Cancel",
+                    color = TextSecondary
+                )
+            }
+        }
+    )
 }
