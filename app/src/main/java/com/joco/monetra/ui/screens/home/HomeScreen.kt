@@ -207,6 +207,9 @@ fun HomeScreen(
                     transactions = transactions
                 )
             },
+            onSeeAllTransactionsClick = {
+                navController.navigate(Screen.AllTransactions.route)
+            },
             onTransactionClick = { selectedTransaction = it }
         )
     }
@@ -285,6 +288,7 @@ private fun HomeContent(
     onDeleteRecurringBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
     recurringBills: List<com.joco.monetra.viewmodel.RecurringBillUi>,
     onPayRecurringBill: (com.joco.monetra.viewmodel.RecurringBillUi) -> Unit,
+    onSeeAllTransactionsClick: () -> Unit,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
     LazyColumn(
@@ -385,6 +389,7 @@ private fun HomeContent(
                 transactions = transactions,
                 isFiltering = isFiltering,
                 currencySymbol = currencySymbol,
+                onSeeAllClick = onSeeAllTransactionsClick,
                 onTransactionClick = onTransactionClick
             )
         }
@@ -696,6 +701,7 @@ private fun RecentTransactionsSection(
     transactions: List<TransactionUi>,
     isFiltering: Boolean,
     currencySymbol: String,
+    onSeeAllClick: () -> Unit,
     onTransactionClick: (TransactionUi) -> Unit
 ) {
     Card(
@@ -718,7 +724,7 @@ private fun RecentTransactionsSection(
                     fontWeight = FontWeight.Bold
                 )
 
-                TextButton(onClick = { }) {
+                TextButton(onClick = onSeeAllClick) {
                     Text(text = "See all")
                 }
             }

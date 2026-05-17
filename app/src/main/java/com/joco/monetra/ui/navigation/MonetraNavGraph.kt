@@ -2,23 +2,23 @@ package com.joco.monetra.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.joco.monetra.MonetraApp
 import com.joco.monetra.ui.screens.addexpense.AddExpenseScreen
 import com.joco.monetra.ui.screens.analytics.AnalyticsScreen
 import com.joco.monetra.ui.screens.budget.BudgetScreen
+import com.joco.monetra.ui.screens.edittransaction.EditTransactionScreen
+import com.joco.monetra.ui.screens.home.AddRecurringBillScreen
 import com.joco.monetra.ui.screens.home.HomeScreen
+import com.joco.monetra.ui.screens.settings.SettingsScreen
+import com.joco.monetra.ui.screens.transactions.AllTransactionsScreen
 import com.joco.monetra.viewmodel.HomeViewModel
 import com.joco.monetra.viewmodel.HomeViewModelFactory
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
-import com.joco.monetra.ui.screens.home.AddRecurringBillScreen
-import com.joco.monetra.ui.screens.edittransaction.EditTransactionScreen
-import com.joco.monetra.ui.screens.settings.SettingsScreen
 
 @Composable
 fun MonetraNavGraph() {
@@ -42,8 +42,8 @@ fun MonetraNavGraph() {
 
         composable(Screen.Analytics.route) {
             AnalyticsScreen(
-                viewModel = homeViewModel,
-                navController = navController
+                navController = navController,
+                viewModel = homeViewModel
             )
         }
 
@@ -68,6 +68,20 @@ fun MonetraNavGraph() {
             )
         }
 
+        composable(Screen.AddRecurringBill.route) {
+            AddRecurringBillScreen(
+                navController = navController,
+                viewModel = homeViewModel
+            )
+        }
+
+        composable(Screen.AllTransactions.route) {
+            AllTransactionsScreen(
+                navController = navController,
+                viewModel = homeViewModel
+            )
+        }
+
         composable(
             route = Screen.EditTransaction.route,
             arguments = listOf(
@@ -83,15 +97,6 @@ fun MonetraNavGraph() {
                 navController = navController,
                 viewModel = homeViewModel,
                 transactionId = transactionId
-            )
-        }
-
-        composable(
-            route = Screen.AddRecurringBill.route
-        ) {
-            AddRecurringBillScreen(
-                navController = navController,
-                viewModel = homeViewModel
             )
         }
     }
