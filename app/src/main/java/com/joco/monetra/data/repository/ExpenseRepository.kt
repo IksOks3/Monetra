@@ -11,13 +11,16 @@ import com.joco.monetra.data.local.RecurringBillEntity
 import com.joco.monetra.data.local.RecurringBillDao
 import com.joco.monetra.data.local.AppSettingsDao
 import com.joco.monetra.data.local.AppSettingsEntity
+import com.joco.monetra.data.local.CategoryBudgetDao
+import com.joco.monetra.data.local.CategoryBudgetEntity
 
 class ExpenseRepository(
     private val expenseDao: ExpenseDao,
     private val budgetDao: BudgetDao,
     private val incomeDao: IncomeDao,
     private val recurringBillDao: RecurringBillDao,
-    private val appSettingsDao: AppSettingsDao
+    private val appSettingsDao: AppSettingsDao,
+    private val categoryBudgetDao: CategoryBudgetDao
 ) {
     fun getAllExpenses(): Flow<List<ExpenseEntity>> {
         return expenseDao.getAllExpenses()
@@ -74,6 +77,21 @@ class ExpenseRepository(
         )
     }
 
+    fun getCategoryBudgets() =
+        categoryBudgetDao.getAllCategoryBudgets()
+
+    suspend fun saveCategoryBudget(
+        category: String,
+        limit: Double
+    ) {
+        categoryBudgetDao.saveCategoryBudget(
+            CategoryBudgetEntity(
+                category = category,
+                limit = limit
+            )
+        )
+    }
+
     suspend fun deleteRecurringBill(bill: RecurringBillEntity) {
         recurringBillDao.deleteRecurringBill(bill)
     }
@@ -88,6 +106,7 @@ class ExpenseRepository(
         incomeDao.deleteIncome()
         recurringBillDao.deleteAllRecurringBills()
         appSettingsDao.deleteSettings()
+        categoryBudgetDao.deleteAllCategoryBudgets()
     }
 
     fun getSettings() = appSettingsDao.getSettings()

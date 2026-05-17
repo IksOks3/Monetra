@@ -279,39 +279,34 @@ class HomeViewModel(
             )
 
     val categoryBudgets: StateFlow<List<CategoryBudgetUi>> =
-        expenses
-            .map { expenseList ->
-                val spentByCategory = expenseList.groupBy { it.category }
-                    .mapValues { entry -> entry.value.sumOf { it.amount } }
+        combine(
+            expenses,
+            repository.getCategoryBudgets()
+        ) { expenseList, savedBudgets ->
 
-                listOf(
-                    CategoryBudgetUi(
-                        category = "Food",
-                        spent = spentByCategory["Food"] ?: 0.0,
-                        limit = 500.0
-                    ),
-                    CategoryBudgetUi(
-                        category = "Transport",
-                        spent = spentByCategory["Transport"] ?: 0.0,
-                        limit = 250.0
-                    ),
-                    CategoryBudgetUi(
-                        category = "Bills",
-                        spent = spentByCategory["Bills"] ?: 0.0,
-                        limit = 800.0
-                    ),
-                    CategoryBudgetUi(
-                        category = "Shopping",
-                        spent = spentByCategory["Shopping"] ?: 0.0,
-                        limit = 350.0
-                    ),
-                    CategoryBudgetUi(
-                        category = "Entertainment",
-                        spent = spentByCategory["Entertainment"] ?: 0.0,
-                        limit = 200.0
-                    )
+            val spentByCategory = expenseList
+                .groupBy { it.category }
+                .mapValues { entry -> entry.value.sumOf { it.amount } }
+
+            val savedLimits = savedBudgets.associateBy { it.category }
+
+            val defaultCategories = listOf(
+                "Food",
+                "Transport",
+                "Bills",
+                "Shopping",
+                "Entertainment",
+                "Other"
+            )
+
+            defaultCategories.map { category ->
+                CategoryBudgetUi(
+                    category = category,
+                    spent = spentByCategory[category] ?: 0.0,
+                    limit = savedLimits[category]?.limit ?: 0.0
                 )
             }
+        }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
@@ -503,6 +498,18 @@ class HomeViewModel(
             repository.saveCurrency(
                 currencyCode = code,
                 currencySymbol = symbol
+            )
+        }
+    }
+
+    fun saveCategoryBudget(
+        category: String,
+        limit: Double
+    ) {
+        viewModelScope.launch {
+            repository.saveCategoryBudget(
+                category = category,
+                limit = limit
             )
         }
     }

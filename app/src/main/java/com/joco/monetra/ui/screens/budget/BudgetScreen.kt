@@ -247,7 +247,8 @@ fun BudgetScreen(
                     categoryBudgets.forEach { budget ->
                         CategoryBudgetRow(
                             budget = budget,
-                            currencySymbol = currencySymbol
+                            currencySymbol = currencySymbol,
+                            onSaveLimit = viewModel::saveCategoryBudget
                         )
                     }
                 }
@@ -259,8 +260,11 @@ fun BudgetScreen(
 @Composable
 private fun CategoryBudgetRow(
     budget: CategoryBudgetUi,
-    currencySymbol: String
+    currencySymbol: String,
+    onSaveLimit: (String, Double) -> Unit
 ) {
+    var limitInput by remember { mutableStateOf("") }
+
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(bottom = 16.dp)
@@ -289,5 +293,37 @@ private fun CategoryBudgetRow(
             },
             color = if (budget.isOverLimit) DangerRed else TextSecondary
         )
+
+        OutlinedTextField(
+            value = limitInput,
+            onValueChange = {
+                limitInput = it.filter { char -> char.isDigit() || char == '.' }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Set ${budget.category} limit")
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp)
+        )
+
+        Button(
+            onClick = {
+                val parsed = limitInput.toDoubleOrNull()
+                if (parsed != null && parsed >= 0.0) {
+                    onSaveLimit(budget.category, parsed)
+                    limitInput = ""
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
+            contentPadding = PaddingValues(vertical = 12.dp)
+        ) {
+            Text(
+                text = "Save ${budget.category} Limit",
+                color = TextPrimary
+            )
+        }
     }
 }
