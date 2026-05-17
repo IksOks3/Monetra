@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import com.joco.monetra.ui.screens.budget.CategoryBudgetUi
 import com.joco.monetra.ui.screens.analytics.CategorySpendingUi
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 data class RecurringBillUi(
     val id: Int,
@@ -28,6 +31,10 @@ data class CurrencyUi(
     val code: String,
     val symbol: String
 )
+
+private fun getTodayDateString(): String {
+    return SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+}
 
 class HomeViewModel(
     private val repository: ExpenseRepository
@@ -161,7 +168,8 @@ class HomeViewModel(
     val paidRecurringBillsCount: StateFlow<Int> =
         recurringBills
             .map { bills ->
-                bills.count { it.lastPaidDate == "Today" }
+                val today = getTodayDateString()
+                bills.count { it.lastPaidDate == today }
             }
             .stateIn(
                 scope = viewModelScope,
@@ -399,12 +407,14 @@ class HomeViewModel(
 
     fun payRecurringBill(bill: RecurringBillUi) {
         viewModelScope.launch {
+            val today = getTodayDateString()
+
             repository.insertExpense(
                 ExpenseEntity(
                     title = bill.name,
                     category = bill.category,
                     amount = bill.amount,
-                    date = "Today",
+                    date = today,
                     notes = "Paid recurring bill"
                 )
             )
@@ -416,7 +426,7 @@ class HomeViewModel(
                     amount = bill.amount,
                     dueDay = bill.dueDay,
                     category = bill.category,
-                    lastPaidDate = "Today"
+                    lastPaidDate = today
                 )
             )
         }

@@ -47,6 +47,9 @@ import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.viewmodel.HomeViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private val expenseCategories = listOf(
     "Food",
@@ -58,6 +61,10 @@ private val expenseCategories = listOf(
     "Education",
     "Other"
 )
+
+private fun getTodayDateString(): String {
+    return SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -135,7 +142,7 @@ fun AddExpenseScreen(
                         title = title,
                         category = category,
                         amount = parsedAmount,
-                        date = if (date.isBlank()) "Today" else date,
+                        date = if (date.isBlank()) getTodayDateString() else date,
                         notes = notes
                     )
                     navController.popBackStack()
