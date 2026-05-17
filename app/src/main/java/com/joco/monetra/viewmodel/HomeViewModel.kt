@@ -17,6 +17,7 @@ import com.joco.monetra.ui.screens.analytics.CategorySpendingUi
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.Calendar
 
 data class RecurringBillUi(
     val id: Int,
@@ -30,6 +31,13 @@ data class RecurringBillUi(
 data class CurrencyUi(
     val code: String,
     val symbol: String
+)
+
+data class WeeklyAnalyticsUi(
+    val weeklySpent: Double,
+    val weeklyBudget: Double,
+    val progress: Float,
+    val message: String
 )
 
 private fun getTodayDateString(): String {
@@ -219,6 +227,55 @@ class HomeViewModel(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = 0f
+            )
+
+    val weeklyAnalytics: StateFlow<WeeklyAnalyticsUi> =
+        combine(
+            expenses,
+            monthlyBudget
+        ) { expenseList, budget ->
+
+            val weeklySpent = expenseList
+                .filter { isDateInCurrentWeek(it.date) }
+                .sumOf { it.amount }
+
+            val weeklyBudget = if (budget <= 0.0) {
+                0.0
+            } else {
+                budget / 4.345
+            }
+
+            val progress = if (weeklyBudget <= 0.0) {
+                0f
+            } else {
+                (weeklySpent / weeklyBudget).toFloat().coerceIn(0f, 1f)
+            }
+
+            val percent = (progress * 100).toInt()
+
+            val message = when {
+                weeklyBudget <= 0.0 -> "Set a monthly budget to track weekly progress."
+                weeklySpent <= 0.0 -> "No expenses recorded this week."
+                progress >= 1f -> "You have used 100% or more of this week's budget."
+                else -> "$percent% of weekly budget used."
+            }
+
+            WeeklyAnalyticsUi(
+                weeklySpent = weeklySpent,
+                weeklyBudget = weeklyBudget,
+                progress = progress,
+                message = message
+            )
+        }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = WeeklyAnalyticsUi(
+                    weeklySpent = 0.0,
+                    weeklyBudget = 0.0,
+                    progress = 0f,
+                    message = "No weekly analytics yet."
+                )
             )
 
     val categoryBudgets: StateFlow<List<CategoryBudgetUi>> =
@@ -449,6 +506,35 @@ class HomeViewModel(
             )
         }
     }
+}
+
+private fun isDateInCurrentWeek(dateText: String): Boolean {
+    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+
+    val expenseDate = try {
+        formatter.parse(dateText)
+    } catch (e: Exception) {
+        null
+    } ?: return false
+
+    val now = Calendar.getInstance()
+
+    val startOfWeek = Calendar.getInstance().apply {
+        firstDayOfWeek = Calendar.MONDAY
+        set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+
+    val endOfWeek = Calendar.getInstance().apply {
+        time = startOfWeek.time
+        add(Calendar.DAY_OF_WEEK, 7)
+    }
+
+    return expenseDate.time >= startOfWeek.timeInMillis &&
+            expenseDate.time < endOfWeek.timeInMillis
 }
 
 class HomeViewModelFactory(

@@ -41,6 +41,7 @@ fun AnalyticsScreen(
     val categorySpending by viewModel.categorySpending.collectAsState()
     val selectedCurrency by viewModel.selectedCurrency.collectAsState()
     val currencySymbol = selectedCurrency.symbol
+    val weeklyAnalytics by viewModel.weeklyAnalytics.collectAsState()
 
     Scaffold(
         containerColor = Midnight,
@@ -87,7 +88,13 @@ fun AnalyticsScreen(
                 )
             }
 
-            TrendCard()
+            TrendCard(
+                weeklySpent = weeklyAnalytics.weeklySpent,
+                weeklyBudget = weeklyAnalytics.weeklyBudget,
+                progress = weeklyAnalytics.progress,
+                message = weeklyAnalytics.message,
+                currencySymbol = currencySymbol
+            )
 
             CategorySpendingCard(
                 categories = categorySpending,
@@ -177,7 +184,13 @@ fun MiniStatCard(
 }
 
 @Composable
-fun TrendCard() {
+fun TrendCard(
+    weeklySpent: Double,
+    weeklyBudget: Double,
+    progress: Float,
+    message: String,
+    currencySymbol: String
+) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -202,7 +215,7 @@ fun TrendCard() {
             )
 
             Text(
-                text = "Week Progress",
+                text = "This week: ${formatCurrency(weeklySpent, currencySymbol)} / ${formatCurrency(weeklyBudget, currencySymbol)}",
                 color = TextSecondary
             )
 
@@ -211,7 +224,7 @@ fun TrendCard() {
             )
 
             LinearProgressIndicator(
-                progress = { 0.72f },
+                progress = { progress },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -220,7 +233,7 @@ fun TrendCard() {
             )
 
             Text(
-                text = "72% of weekly budget used",
+                text = message,
                 color = TextSecondary
             )
         }
