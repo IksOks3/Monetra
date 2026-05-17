@@ -333,6 +333,15 @@ private fun HomeContent(
             QuickActionsSection(
                 onAddExpenseClick = {
                     navController.navigate(Screen.AddExpense.route)
+                },
+                onBudgetsClick = {
+                    navController.navigate(Screen.Budget.route)
+                },
+                onReportsClick = {
+                    navController.navigate(Screen.Analytics.route)
+                },
+                onRecurringBillsClick = {
+                    navController.navigate(Screen.AddRecurringBill.route)
                 }
             )
         }
@@ -489,7 +498,10 @@ private fun BalanceInfoBlock(
 
 @Composable
 private fun QuickActionsSection(
-    onAddExpenseClick: () -> Unit
+    onAddExpenseClick: () -> Unit,
+    onBudgetsClick: () -> Unit,
+    onReportsClick: () -> Unit,
+    onRecurringBillsClick: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
@@ -527,7 +539,7 @@ private fun QuickActionsSection(
                         tint = TextPrimary
                     )
                 },
-                onClick = { }
+                onClick = onBudgetsClick
             )
         }
 
@@ -546,21 +558,21 @@ private fun QuickActionsSection(
                         tint = TextPrimary
                     )
                 },
-                onClick = { }
+                onClick = onReportsClick
             )
 
             ActionCard(
                 modifier = Modifier.weight(1f),
-                title = "Transfer",
-                subtitle = "Move money",
+                title = "Recurring Bills",
+                subtitle = "Manage bills",
                 icon = {
                     Icon(
                         imageVector = Icons.Outlined.ArrowOutward,
-                        contentDescription = "Transfer",
+                        contentDescription = "Recurring Bills",
                         tint = TextPrimary
                     )
                 },
-                onClick = { }
+                onClick = onRecurringBillsClick
             )
         }
     }
