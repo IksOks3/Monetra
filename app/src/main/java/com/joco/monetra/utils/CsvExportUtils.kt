@@ -3,28 +3,86 @@ package com.joco.monetra.utils
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import com.joco.monetra.ui.screens.budget.CategoryBudgetUi
 import com.joco.monetra.ui.screens.home.TransactionUi
+import com.joco.monetra.viewmodel.RecurringBillUi
 import java.io.File
 
-fun shareTransactionsCsv(
+fun shareFinancialReportCsv(
     context: Context,
-    transactions: List<TransactionUi>
+    transactions: List<TransactionUi>,
+    recurringBills: List<RecurringBillUi>,
+    categoryBudgets: List<CategoryBudgetUi>,
+    monthlyBudget: Double,
+    monthlyIncome: Double
 ) {
-    val csvHeader = "Title,Category,Amount,Date,Notes\n"
 
-    val csvRows = transactions.joinToString(separator = "\n") { transaction ->
-        listOf(
-            transaction.title,
-            transaction.category,
-            transaction.amount.toString(),
-            transaction.date,
-            transaction.notes
-        ).joinToString(separator = ",") { value ->
-            "\"${value.replace("\"", "\"\"")}\""
-        }
+    val builder = StringBuilder()
+
+    builder.appendLine("MONETRA FINANCIAL REPORT")
+    builder.appendLine()
+
+    builder.appendLine("MONTHLY SUMMARY")
+    builder.appendLine("Monthly Income,$monthlyIncome")
+    builder.appendLine("Monthly Budget,$monthlyBudget")
+    builder.appendLine()
+
+    builder.appendLine("TRANSACTIONS")
+    builder.appendLine("Title,Category,Amount,Date,Notes")
+
+    transactions.forEach { transaction ->
+
+        builder.appendLine(
+            listOf(
+                transaction.title,
+                transaction.category,
+                transaction.amount.toString(),
+                transaction.date,
+                transaction.notes
+            ).joinToString(",") { value ->
+                "\"${value.replace("\"", "\"\"")}\""
+            }
+        )
     }
 
-    val csvContent = csvHeader + csvRows
+    builder.appendLine()
+
+    builder.appendLine("RECURRING BILLS")
+    builder.appendLine("Name,Category,Amount,Due Day,Last Paid")
+
+    recurringBills.forEach { bill ->
+
+        builder.appendLine(
+            listOf(
+                bill.name,
+                bill.category,
+                bill.amount.toString(),
+                bill.dueDay.toString(),
+                bill.lastPaidDate ?: "Not paid"
+            ).joinToString(",") { value ->
+                "\"${value.replace("\"", "\"\"")}\""
+            }
+        )
+    }
+
+    builder.appendLine()
+
+    builder.appendLine("CATEGORY BUDGETS")
+    builder.appendLine("Category,Spent,Limit,Remaining")
+
+    categoryBudgets.forEach { budget ->
+
+        builder.appendLine(
+            listOf(
+                budget.category,
+                budget.spent.toString(),
+                budget.limit.toString(),
+                budget.remaining.toString()
+            ).joinToString(",") { value ->
+                "\"${value.replace("\"", "\"\"")}\""
+            }
+        )
+    }
 
     val exportDir = File(
         context.cacheDir,
@@ -37,10 +95,10 @@ fun shareTransactionsCsv(
 
     val csvFile = File(
         exportDir,
-        "monetra_transactions.csv"
+        "monetra_financial_report.csv"
     )
 
-    csvFile.writeText(csvContent)
+    csvFile.writeText(builder.toString())
 
     val fileUri = FileProvider.getUriForFile(
         context,
@@ -50,14 +108,14 @@ fun shareTransactionsCsv(
 
     val sendIntent = Intent(Intent.ACTION_SEND).apply {
         type = "text/csv"
-        putExtra(Intent.EXTRA_SUBJECT, "Monetra Transactions Export")
+        putExtra(Intent.EXTRA_SUBJECT, "Monetra Financial Report")
         putExtra(Intent.EXTRA_STREAM, fileUri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
     val shareIntent = Intent.createChooser(
         sendIntent,
-        "Export transactions"
+        "Export financial report"
     )
 
     context.startActivity(shareIntent)

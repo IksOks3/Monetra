@@ -44,7 +44,7 @@ import com.joco.monetra.ui.theme.DangerRed
 import com.joco.monetra.ui.theme.Midnight
 import com.joco.monetra.ui.theme.TextPrimary
 import com.joco.monetra.ui.theme.TextSecondary
-import com.joco.monetra.utils.shareTransactionsCsv
+import com.joco.monetra.utils.shareFinancialReportCsv
 import com.joco.monetra.viewmodel.HomeViewModel
 
 @Composable
@@ -59,6 +59,11 @@ fun SettingsScreen(
 
     val context = LocalContext.current
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+
+    val recurringBills by viewModel.recurringBills.collectAsStateWithLifecycle()
+    val categoryBudgets by viewModel.categoryBudgets.collectAsStateWithLifecycle()
+    val monthlyBudget by viewModel.monthlyBudget.collectAsStateWithLifecycle()
+    val monthlyIncome by viewModel.monthlyIncome.collectAsStateWithLifecycle()
 
     Scaffold(
         containerColor = Midnight,
@@ -92,9 +97,13 @@ fun SettingsScreen(
                         actionText = "Export",
                         isDanger = false,
                         onClick = {
-                            shareTransactionsCsv(
+                            shareFinancialReportCsv(
                                 context = context,
-                                transactions = transactions
+                                transactions = transactions,
+                                recurringBills = recurringBills,
+                                categoryBudgets = categoryBudgets,
+                                monthlyBudget = monthlyBudget,
+                                monthlyIncome = monthlyIncome
                             )
                         }
                     ),

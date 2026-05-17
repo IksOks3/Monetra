@@ -62,7 +62,7 @@ import com.joco.monetra.ui.theme.TextSecondary
 import com.joco.monetra.viewmodel.HomeViewModel
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import com.joco.monetra.utils.shareTransactionsCsv
+import com.joco.monetra.utils.shareFinancialReportCsv
 import androidx.compose.ui.platform.LocalContext
 import com.joco.monetra.utils.formatCurrency
 import com.joco.monetra.utils.formatDisplayDate
@@ -203,9 +203,13 @@ fun HomeScreen(
                 viewModel.payRecurringBill(bill)
             },
             onExportTransactions = {
-                shareTransactionsCsv(
+                shareFinancialReportCsv(
                     context = context,
-                    transactions = transactions
+                    transactions = transactions,
+                    recurringBills = recurringBills,
+                    categoryBudgets = viewModel.categoryBudgets.value,
+                    monthlyBudget = viewModel.monthlyBudget.value,
+                    monthlyIncome = viewModel.monthlyIncome.value
                 )
             },
             onSeeAllTransactionsClick = {
